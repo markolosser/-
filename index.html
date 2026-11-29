@@ -1824,12 +1824,12 @@ function renderRoomBeds(h){
  let total=0,freeTotal=0;
  const cards=rooms.map((room,index)=>{
   const beds=Array.isArray(room.listing_beds)?room.listing_beds:[];
-  const freeCount=beds.filter(b=>b.status==="available").length;
+  const freeCount=beds.filter(b=>b.status==="available"&&!publicBookings.some(item=>item.bed_id===b.id)).length;
   total+=beds.length;freeTotal+=freeCount;
   const bedHtml=beds.map((bed,bedIndex)=>{
-   const free=bed.status==="available";
    const bookingIndex=publicBookings.findIndex(item=>item.bed_id===bed.id);
    const booking=bookingIndex>=0?publicBookings[bookingIndex]:null;
+   const free=bed.status==="available"&&!booking;
    const statusText=free?"متاح":booking?.booking_status==="pending"?"محجوز مؤقتًا":booking?.booking_status==="confirmed"?"محجوز":"محجوز / مشغول";
    const action=free?'<button type="button" class="btn btn-small" data-book-bed="'+safe(bed.id)+'">اطلب حجز السرير</button>':(booking?'<button type="button" class="booking-person-link" data-booking-person="'+bookingIndex+'">👤 '+safe(booking.display_name)+'</button>':'<span class="room-bed-status">'+statusText+'</span>');
    return '<div class="room-bed '+(free?'available':bed.status==="reserved"?'reserved':'occupied')+'"><span class="bed-icon" aria-hidden="true">🛏️</span><strong>سرير '+(bedIndex+1)+'</strong><span class="room-bed-status">'+statusText+'</span>'+action+'</div>';
