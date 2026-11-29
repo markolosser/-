@@ -1409,7 +1409,7 @@ function openAdminDemo(){
     <div class="form-group"><label>المحافظة</label><select name="governorate"><option value="">اختر المحافظة</option><option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>الدقهلية</option><option>البحر الأحمر</option><option>البحيرة</option><option>الفيوم</option><option>الغربية</option><option>الإسماعيلية</option><option>المنوفية</option><option>المنيا</option><option>القليوبية</option><option>الوادي الجديد</option><option>السويس</option><option>أسوان</option><option>أسيوط</option><option>بني سويف</option><option>بورسعيد</option><option>دمياط</option><option>جنوب سيناء</option><option>كفر الشيخ</option><option>مطروح</option><option>الأقصر</option><option>قنا</option><option>شمال سيناء</option><option>سوهاج</option><option>الشرقية</option></select></div>
     <div class="form-group"><label>الجامعة</label><select name="university"><option value="">اختر الجامعة</option><option>جامعة المنيا الأهلية</option><option>جامعة دراية</option><option>جامعة اللوتس</option><option>جامعة الأزهر</option><option>جامعة السادات</option></select></div>
     <div class="form-group"><label>الفرقة الدراسية</label><select name="study_year"><option value="">اختر الفرقة</option><option>الأولى</option><option>الثانية</option><option>الثالثة</option><option>الرابعة</option><option>الخامسة</option><option>امتياز</option></select></div>
-    <div class="form-group"><label>الكلية</label><input name="faculty" maxlength="100" list="facultyOptions" placeholder="اكتب كليتك"><datalist id="facultyOptions"><option value="كلية الطب البيطري"></option><option value="كلية الطب"></option><option value="كلية طب الأسنان"></option><option value="كلية الصيدلة"></option><option value="كلية التمريض"></option><option value="كلية الهندسة"></option><option value="كلية الحاسبات والمعلومات والذكاء الاصطناعي"></option><option value="كلية الألسن"></option><option value="كلية الأعمال"></option><option value="كلية العلوم الإنسانية والاجتماعية"></option></datalist></div>
+    <div class="form-group"><label>الكلية</label><select name="faculty"><option value="">اختر الكلية</option><option value="كلية الطب">كلية الطب</option><option value="كلية الطب البيطري">كلية الطب البيطري</option><option value="كلية طب الأسنان">كلية طب الأسنان</option><option value="كلية الصيدلة">كلية الصيدلة</option><option value="كلية التمريض">كلية التمريض</option><option value="كلية الهندسة">كلية الهندسة</option><option value="كلية الحاسبات والمعلومات والذكاء الاصطناعي">كلية الحاسبات والمعلومات والذكاء الاصطناعي</option><option value="كلية الألسن">كلية الألسن</option><option value="كلية الأعمال">كلية الأعمال</option><option value="كلية العلوم الإنسانية والاجتماعية">كلية العلوم الإنسانية والاجتماعية</option></select></div>
     <div class="form-group"><label>النوع</label><select name="gender_type"><option value="">اختر</option><option value="male_students">طالب</option><option value="female_students">طالبة</option></select></div>
    </div>
    <button class="btn" type="submit" id="authSubmit" style="width:100%">دخول</button>
@@ -1445,6 +1445,23 @@ function openAdminDemo(){
   const safe = (value) => window.escapeHTML ? window.escapeHTML(value) : String(value ?? "");
   const typeArabic = (type) => ({ apartment: "شقة", room: "غرفة", bed: "سرير" }[type] || type);
   const typeEnglish = (type) => ({ "شقة":"apartment", "غرفة":"room", "سرير":"bed" }[type] || "apartment");
+
+  // Keep offensive terms out of public student display names.
+  function hasOffensiveDisplayName(value) {
+    const normalized = String(value || "")
+      .toLowerCase()
+      .normalize("NFKC")
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[أإآ]/g, "ا")
+      .replace(/[ى]/g, "ي")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+    const blockedWords = ["عرص","شرموط","شرموطة","خول","قحبة","متناك","متناكة","منيوك","نيك","زب","كس","طيز"];
+    const blockedPhrases = ["ابن الكلب","كلب ابن"];
+    const words = normalized.split(/\s+/).filter(Boolean);
+    return blockedWords.some(word => words.includes(word)) ||
+      blockedPhrases.some(phrase => (" " + normalized + " ").includes(" " + phrase + " "));
+  }
 
   function setAuthMessage(message, isError = false) {
     const el = $("authMessage");
@@ -1545,6 +1562,7 @@ function openAdminDemo(){
       if (authMode === "signup") {
         const displayName = form.elements.display_name.value.trim();
         if (displayName.length < 2) throw new Error("اكتب اسمًا صحيحًا.");
+        if (hasOffensiveDisplayName(displayName)) throw new Error("الاسم يحتوي على كلمة غير مناسبة. اختار اسمًا آخر.");
         const userType = "student";
         const { data, error } = await client.auth.signUp({
           email, password,
@@ -1807,7 +1825,7 @@ function renderRoomBeds(h){
     const list=$("roommateList");
     if(!currentUser){list.innerHTML='<div class="empty">سجّل الدخول علشان نعرض لك زملاء السكن المتوافقين مع بياناتك.</div>';return;}
     if(!myRoommateProfile){list.innerHTML='<div class="empty">بياناتك الدراسية غير مكتملة. راجع بيانات حسابك.</div>';return;}
-    const rows=roommateProfiles.filter(p=>p.is_paused!==true&&p.user_id!==currentUser.id&&p.gender_type===myRoommateProfile.gender_type).map(p=>({...p,score:matchScore(p)})).sort((a,b)=>b.score-a.score);
+    const rows=roommateProfiles.filter(p=>p.is_paused!==true&&p.user_id!==currentUser.id&&p.gender_type===myRoommateProfile.gender_type&&!hasOffensiveDisplayName(p.display_name)).map(p=>({...p,score:matchScore(p)})).sort((a,b)=>b.score-a.score);
     list.innerHTML=rows.length?rows.map(p=>{
       const avatar=p.avatar_path?client.storage.from("roommate-avatars").getPublicUrl(p.avatar_path).data.publicUrl:"";
       const gender=p.gender_type==="male_students"?"طالب":"طالبة";
