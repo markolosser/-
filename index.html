@@ -997,6 +997,23 @@ mask-image:linear-gradient(135deg,transparent 5%,#000 45%,#000 100%)}
   .side-menu-links .menu-tab-group a strong{font-size:11px}
 }
 
+/* Compact, balanced mobile header: keep logo and actions separated. */
+@media(max-width:580px){
+  .nav{height:auto;min-height:66px;gap:8px;padding:8px 0;flex-wrap:nowrap}
+  .logo{font-size:21px;gap:6px;flex:0 0 auto}
+  .logo img{width:34px;height:34px}
+  .nav-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex:0 1 auto;flex-wrap:nowrap;min-width:0}
+  #languageToggle{min-width:39px;padding:6px 8px;font-size:11px}
+  .menu-toggle{width:36px;height:36px;border-radius:10px;flex:0 0 36px}
+  #authNavBtn{padding:6px 8px;font-size:11px;white-space:nowrap}
+  #adminNavBtn{display:none!important}
+}
+@media(max-width:360px){
+  .logo{font-size:18px;gap:4px}
+  .logo img{width:30px;height:30px}
+  #authNavBtn{font-size:10px;padding:5px 6px}
+  .nav-actions{gap:4px}
+}
 </style>
 </head>
 
@@ -1409,7 +1426,7 @@ function openAdminDemo(){
     <div class="form-group"><label>المحافظة</label><select name="governorate"><option value="">اختر المحافظة</option><option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>الدقهلية</option><option>البحر الأحمر</option><option>البحيرة</option><option>الفيوم</option><option>الغربية</option><option>الإسماعيلية</option><option>المنوفية</option><option>المنيا</option><option>القليوبية</option><option>الوادي الجديد</option><option>السويس</option><option>أسوان</option><option>أسيوط</option><option>بني سويف</option><option>بورسعيد</option><option>دمياط</option><option>جنوب سيناء</option><option>كفر الشيخ</option><option>مطروح</option><option>الأقصر</option><option>قنا</option><option>شمال سيناء</option><option>سوهاج</option><option>الشرقية</option></select></div>
     <div class="form-group"><label>الجامعة</label><select name="university"><option value="">اختر الجامعة</option><option>جامعة المنيا الأهلية</option><option>جامعة دراية</option><option>جامعة اللوتس</option><option>جامعة الأزهر</option><option>جامعة السادات</option></select></div>
     <div class="form-group"><label>الفرقة الدراسية</label><select name="study_year"><option value="">اختر الفرقة</option><option>الأولى</option><option>الثانية</option><option>الثالثة</option><option>الرابعة</option><option>الخامسة</option><option>امتياز</option></select></div>
-    <div class="form-group"><label>الكلية</label><select name="faculty"><option value="">اختر الكلية</option><option value="كلية الطب">كلية الطب</option><option value="كلية الطب البيطري">كلية الطب البيطري</option><option value="كلية طب الأسنان">كلية طب الأسنان</option><option value="كلية الصيدلة">كلية الصيدلة</option><option value="كلية التمريض">كلية التمريض</option><option value="كلية الهندسة">كلية الهندسة</option><option value="كلية الحاسبات والمعلومات والذكاء الاصطناعي">كلية الحاسبات والمعلومات والذكاء الاصطناعي</option><option value="كلية الألسن">كلية الألسن</option><option value="كلية الأعمال">كلية الأعمال</option><option value="كلية العلوم الإنسانية والاجتماعية">كلية العلوم الإنسانية والاجتماعية</option></select></div>
+    <div class="form-group"><label>الكلية</label><select name="faculty"><option value="">اختر الكلية</option><option value="كلية الطب">كلية الطب</option><option value="كلية الطب البيطري">كلية الطب البيطري</option><option value="كلية طب الأسنان">كلية طب الأسنان</option><option value="كلية الصيدلة">كلية الصيدلة</option><option value="كلية التمريض">كلية التمريض</option><option value="كلية العلاج الطبيعي">كلية العلاج الطبيعي</option><option value="كلية الهندسة">كلية الهندسة</option><option value="كلية الحاسبات والمعلومات والذكاء الاصطناعي">كلية الحاسبات والمعلومات والذكاء الاصطناعي</option><option value="كلية الألسن">كلية الألسن</option><option value="كلية الأعمال">كلية الأعمال</option><option value="كلية العلوم الإنسانية والاجتماعية">كلية العلوم الإنسانية والاجتماعية</option></select></div>
     <div class="form-group"><label>النوع</label><select name="gender_type"><option value="">اختر</option><option value="male_students">طالب</option><option value="female_students">طالبة</option></select></div>
    </div>
    <button class="btn" type="submit" id="authSubmit" style="width:100%">دخول</button>
@@ -1575,6 +1592,8 @@ function openAdminDemo(){
         if (data.session) {
           setAuthMessage("تم إنشاء الحساب وتسجيل الدخول.");
           window.closeModal("authModal");
+          window.scrollTo({top:0,behavior:"smooth"});
+          history.replaceState(null,"",window.location.pathname+window.location.search+"#home");
         } else {
           setAuthMessage("تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيده ثم سجّل الدخول.");
         }
