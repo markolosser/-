@@ -1721,11 +1721,14 @@ function openAdminDemo(){
       const fallbackTotal = Number(row.spots_total ?? 0);
       const isPubliclyOpen = !["negotiating","rented","full","paused"].includes(row.availability_status || "available");
       const hasVacancy = hasInventory ? freeBeds > 0 : (row.spots_available == null ? isPubliclyOpen : fallbackFree > 0);
+      const hasVacantRoom = hasInventory
+        ? inventoryRooms.some(room => room.listing_beds.length > 0 && room.listing_beds.every(bed => bed.status === "available"))
+        : (typeArabic(row.listing_type) === "غرفة" && hasVacancy);
       const wholeApartmentFree = hasInventory
         ? freeBeds === totalBeds
         : (row.spots_available != null && row.spots_total != null
             ? fallbackFree === fallbackTotal && fallbackTotal > 0
-            : isPubliclyOpen && row.spots_available == null);
+            : typeArabic(row.listing_type) === "شقة" && isPubliclyOpen && row.spots_available == null);
       return {
         id: row.id,
         owner_id: row.owner_id,
@@ -1751,15 +1754,16 @@ function openAdminDemo(){
         total_beds: totalBeds,
         free_beds: freeBeds,
         has_vacancy: hasVacancy,
+        has_vacant_room: hasVacantRoom,
         whole_apartment_free: wholeApartmentFree,
         images: (row.listing_images || []).sort((a,b) => a.sort_order - b.sort_order)
       };
     }).filter(h => {
       const searchText = [h.title,h.location,h.address_details].join(" ").toLocaleLowerCase("ar");
-      const matchesType = !type || (
-        h.type === type &&
-        (type === "شقة" ? h.whole_apartment_free : h.has_vacancy)
-      );
+      const matchesType = !type ||
+        (type === "سرير" && h.has_vacancy) ||
+        (type === "غرفة" && h.has_vacant_room) ||
+        (type === "شقة" && h.type === "شقة" && h.whole_apartment_free);
       const normalizedGender = String(h.gender_type || "").trim().toLowerCase();
       return (!query || searchText.includes(query)) &&
         matchesType &&
