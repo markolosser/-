@@ -1842,7 +1842,7 @@ function renderRoomBeds(h){
    const booking=bookingIndex>=0?publicBookings[bookingIndex]:null;
    const free=bed.status==="available"&&!booking;
    const statusText=free?"متاح":booking?.booking_status==="pending"?"محجوز مؤقتًا":booking?.booking_status==="confirmed"?"محجوز":"محجوز / مشغول";
-   const action=free?'<button type="button" class="btn btn-small" data-book-bed="'+safe(bed.id)+'">اطلب حجز السرير</button>':(booking?'<button type="button" class="booking-person-link" data-booking-person="'+bookingIndex+'">👤 '+safe(booking.display_name)+'</button>':'<span class="room-bed-status">'+statusText+'</span>');
+   const action=free?'<button type="button" class="btn btn-small" data-book-bed="'+safe(bed.id)+'">اطلب حجز السرير</button>':(booking?'<button type="button" class="booking-person-link" data-booking-person="'+bookingIndex+'">🎓 بيانات شريك السكن</button>':'<span class="room-bed-status">'+statusText+'</span>');
    return '<div class="room-bed '+(free?'available':bed.status==="reserved"?'reserved':'occupied')+'"><span class="bed-icon" aria-hidden="true">🛏️</span><strong>سرير '+(bedIndex+1)+'</strong><span class="room-bed-status">'+statusText+'</span>'+action+'</div>';
   }).join("");
   return '<article class="room-distribution-card"><div class="room-card-head"><h4>🚪 '+safe(room.name||("غرفة "+(index+1)))+'</h4><span class="room-bed-count">'+beds.length+' '+(beds.length===1?'سرير':beds.length===2?'سريرين':'أسرة')+'</span></div>'+(beds.length?'<div class="room-beds">'+bedHtml+'</div>':'<p class="room-bed-empty">لا توجد أسرة مسجلة في هذه الغرفة.</p>')+'</article>';
