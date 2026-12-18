@@ -1473,19 +1473,26 @@ function openAdminDemo(){
   const typeArabic = (type) => ({ apartment: "شقة", room: "غرفة", bed: "سرير" }[type] || type);
   const typeEnglish = (type) => ({ "شقة":"apartment", "غرفة":"room", "سرير":"bed" }[type] || "apartment");
 
-  // Keep offensive terms out of public student display names.
+  // Block obscene, sexually explicit and insulting words in public student names.
   function hasOffensiveDisplayName(value) {
     const normalized = String(value || "")
       .toLowerCase()
       .normalize("NFKC")
-      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, "")
       .replace(/[أإآ]/g, "ا")
-      .replace(/[ى]/g, "ي")
-      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .replace(/[ىي]/g, "ي")
+      .replace(/[ة]/g, "ه")
+      .replace(/[^\\p{L}\\p{N}]+/gu, " ")
+      .replace(/(.)\\1{2,}/g, "$1$1")
       .trim();
-    const blockedWords = ["عرص","شرموط","شرموطة","خول","قحبة","متناك","متناكة","منيوك","نيك","زب","كس","طيز"];
-    const blockedPhrases = ["ابن الكلب","كلب ابن"];
-    const words = normalized.split(/\s+/).filter(Boolean);
+    const blockedWords = [
+      "عرص","شرموط","شرموطه","خول","قحبه","متناك","متناكه","منيوك","نيك","نايك",
+      "زب","زبر","كس","كسم","طيز","لبوه","ديوث","قواد","يا عرص",
+      "fuck","fucker","fucking","shit","bitch","bastard","dick","cock","pussy",
+      "whore","slut","asshole","motherfucker","porn","porno","xxx","sex"
+    ];
+    const blockedPhrases = ["ابن الكلب","يا كلب","كلب ابن","ابن الشرموطه","يا خول"];
+    const words = normalized.split(/\\s+/).filter(Boolean);
     return blockedWords.some(word => words.includes(word)) ||
       blockedPhrases.some(phrase => (" " + normalized + " ").includes(" " + phrase + " "));
   }
