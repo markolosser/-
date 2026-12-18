@@ -1967,7 +1967,7 @@ function renderRoomBeds(h){
   }
   async function syncStudentProfile(user){
     const meta=user?.user_metadata||{};
-    if(meta.user_type!=="student"||!meta.university||!meta.faculty||!meta.study_year||!meta.governorate||!meta.gender_type||!meta.age_group)return;
+    if(meta.user_type!=="student"||!meta.university||!meta.faculty||!meta.study_year||!meta.governorate||!meta.gender_type)return;
     const base={user_id:user.id,display_name:meta.display_name||"طالب سَكَن",university:meta.university,faculty:meta.faculty,study_year:meta.study_year,age_group:meta.age_group,governorate:meta.governorate,gender_type:meta.gender_type,updated_at:new Date().toISOString()};
     const {data:existing,error:readError}=await client.from("roommate_profiles").select("user_id,is_paused").eq("user_id",user.id).maybeSingle();
     if(readError){console.warn("Student profile lookup failed:",readError.message);return;}
