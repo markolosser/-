@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إدارة سَكَن</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08152c;--panel:#102442;--panel2:#152e50;--gold:#f3c969;--muted:#aabbd0;--line:#ffffff19;--white:#f5f6fa;--red:#b94c58;--green:#39866a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Cairo,sans-serif;line-height:1.7}a{color:var(--gold);text-decoration:none}.wrap{width:min(1250px,94%);margin:auto}
+header{border-bottom:1px solid var(--line);background:#08152cf2;padding:14px 0;position:sticky;top:0;z-index:4}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.logo{font-size:25px;font-weight:900;color:var(--gold)}
+main{padding:25px 0 60px}h1{font-size:29px;margin:0}h2{font-size:19px;margin:0 0 13px}.muted{color:var(--muted);font-size:13px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}.metric{font-size:28px;color:var(--gold);font-weight:900}
+.layout{display:block}.layout>.admin-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:76px;z-index:5;padding:10px;margin:0 0 16px;background:#08152cf5;border:1px solid var(--line);border-radius:14px}.admin-tab-group{display:flex;gap:5px;padding:4px;border:1px solid #f3c96955;border-radius:12px;background:#f3c9690c}.layout>.admin-tabs a{display:inline-flex;align-items:center;justify-content:center;padding:9px 13px;border-radius:9px;color:var(--muted);font-size:13px;white-space:nowrap}.layout>.admin-tabs a:hover,.layout>.admin-tabs a.active{background:var(--panel2);color:var(--gold)}.layout>div>section.panel{display:none}.layout>div>section.panel.is-active{display:block}.layout>div{min-width:0}
+.panel{margin-bottom:15px}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:right;padding:11px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}.tablewrap{overflow:auto}
+button{border:0;border-radius:9px;padding:8px 13px;background:var(--gold);color:#17223a;font:700 13px Cairo;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.secondary{background:transparent;color:var(--gold);border:1px solid var(--gold)}.danger{background:#8e3542;color:#fff}.green{background:#28674f;color:#fff}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#091a32;color:white;font:14px Cairo}label{display:block;font-size:12px;color:var(--muted);margin:8px 0 5px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.pill{display:inline-block;padding:3px 9px;border-radius:30px;background:#55451d;color:#ffe6a5;font-size:11px}.pill.good{background:#1d513f;color:#b6ffdb}.pill.bad{background:#5e2930;color:#ffbdc4}
+.notice{background:#4a3918;border:1px solid #b38a36;border-radius:12px;padding:13px 16px;margin:12px 0;color:#ffe6a5}
+.hidden{display:none!important}.room-editor{margin-top:14px;padding:16px;border:1px solid #ffffff22;border-radius:13px;background:#0a1b32}.room-editor-toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.room-editor-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.room-edit-card{padding:13px;border:1px solid #36b98288;border-radius:12px;background:#102b3e;min-width:0}.room-edit-head{display:flex;gap:8px;align-items:center}.room-edit-head input{flex:1;min-width:0}.bed-edit-list{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.bed-edit{display:flex;align-items:center;gap:7px;padding:9px 11px;border-radius:10px;font-size:12px;background:#164332;border:1px solid #3bc58b;color:#c6ffe4;min-width:118px;justify-content:center;transition:transform .2s ease,box-shadow .2s ease}.bed-edit:hover{transform:translateY(-2px);box-shadow:0 5px 16px #0005}.bed-edit .bed-visual{font-size:22px;display:inline-block;animation:bedFloat 3.2s ease-in-out infinite}.bed-edit.occupied{background:#482832;border-color:#e45d6b;color:#ffd0d5;box-shadow:inset 0 0 16px #e45d6b18}.bed-edit.reserved{background:#4a2d12;border-color:#ffad42;color:#ffe0b5;box-shadow:inset 0 0 16px #ffad4218}.bed-edit.occupied .bed-visual{animation:bedOccupiedPulse 2.4s ease-in-out infinite}.room-counts{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 4px}.room-counts span{padding:3px 9px;border-radius:20px;background:#ffffff0b;border:1px solid #ffffff20;font-size:11px;color:var(--muted)}.room-counts .room-count-free{color:#b6ffdb;border-color:#39c98a66}.room-counts .room-count-busy{color:#ffd0d5;border-color:#e45d6b77}.room-editor-summary{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.room-editor-summary span{padding:6px 11px;border-radius:9px;background:#ffffff0b;border:1px solid #ffffff20;font-size:12px}.room-editor-summary .free{color:#b6ffdb}.room-editor-summary .busy{color:#ffd0d5}@keyframes bedFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes bedOccupiedPulse{0%,100%{filter:drop-shadow(0 0 0 #e45d6b00)}50%{filter:drop-shadow(0 0 5px #e45d6b88)}}@media(prefers-reduced-motion:reduce){.bed-edit .bed-visual,.bed-edit.occupied .bed-visual{animation:none}}.room-editor-actions{display:flex;gap:7px;flex-wrap:wrap}.room-editor-message{min-height:22px;font-size:12px;color:var(--muted);margin-top:8px}@media(max-width:650px){.room-editor-list{grid-template-columns:1fr}}.authbox{width:min(470px,100%);margin:35px auto}.authbox .panel{padding:25px}.field{margin-bottom:12px}.tabmessage{min-height:24px;color:var(--muted);font-size:13px}.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}nav{position:static;display:grid;grid-template-columns:repeat(3,1fr)}}
+@media(max-width:550px){.grid{grid-template-columns:1fr 1fr}h1{font-size:23px}nav{grid-template-columns:repeat(2,1fr)}}
+
+.smart-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.smart-kpi{padding:14px;border:1px solid var(--line);border-radius:12px;background:#ffffff08}
+.smart-kpi strong{display:block;font-size:23px;color:var(--gold)}.smart-kpi span{font-size:12px;color:var(--muted)}
+.smart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.smart-chart{padding:15px;border:1px solid var(--line);border-radius:12px;background:#091a32;min-width:0}
+.smart-chart h3{font-size:15px;margin:0 0 12px}
+.smart-bars{display:grid;gap:10px}.smart-bar{display:grid;grid-template-columns:100px 1fr 35px;gap:8px;align-items:center;font-size:12px}
+.smart-track{height:10px;background:#ffffff18;border-radius:20px;overflow:hidden}.smart-fill{height:100%;background:linear-gradient(90deg,#75b8e8,#f3c969);border-radius:20px}
+.smart-months{height:150px;display:flex;align-items:end;gap:8px}.smart-month{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--muted)}.smart-month i{width:70%;background:linear-gradient(0deg,#4d8ec4,#f3c969);border-radius:6px 6px 0 0;min-height:3px}
+.smart-insights{margin-top:14px;padding:16px;border:1px solid #f3c96955;border-radius:12px;background:#f3c96909}.smart-insights h3{margin:0 0 10px}
+#smartInsights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.smart-tip{padding:12px;border-radius:10px;background:#ffffff09;font-size:13px}.smart-tip b{display:block;color:var(--gold);margin-bottom:4px}
+@media(max-width:700px){.smart-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.smart-grid,#smartInsights{grid-template-columns:1fr}.smart-bar{grid-template-columns:85px 1fr 30px}}
+.draft-room-card{padding:13px;margin:10px 0;border:1px solid #83b8e844;border-radius:14px;background:#0d2039}.draft-room-head{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.draft-room-head input{flex:1;min-width:150px}.draft-bed-list{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.draft-bed{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:10px;background:#123d32;border:1px solid #39c98a;color:#b6ffdb}.draft-bed.occupied{background:#482832;border-color:#e45d6b;color:#ffd0d5}.draft-bed button{border:0;background:transparent;color:inherit;padding:0 3px;font-size:16px}.draft-room-actions{display:flex;gap:8px;flex-wrap:wrap}.draft-room-actions button{padding:7px 11px;font-size:12px}@media(max-width:600px){.draft-room-head{align-items:stretch}.draft-room-head input{width:100%}}</style>
+</head>
+<body>
+<header><div class="wrap top"><a class="logo" href="./">سَكَن.</a><div class="toolbar"><span class="muted" id="adminIdentity"></span><a href="./">العودة للموقع</a><button id="logoutBtn" class="secondary hidden">تسجيل الخروج</button></div></div></header>
+<main class="wrap">
+<section id="loginSection" class="authbox">
+ <div class="panel">
+  <h1>دخول الإدارة</h1><p class="muted">الدخول متاح للحسابات التي مُنحت دور admin في قاعدة البيانات فقط.</p>
+  <form id="loginForm">
+   <div class="field"><label>البريد الإلكتروني</label><input name="email" type="email" autocomplete="username" required></div>
+   <div class="field"><label>كلمة المرور</label><input name="password" type="password" autocomplete="current-password" required></div>
+   <button id="loginSubmit" style="width:100%">تسجيل الدخول</button>
+  </form>
+  <p id="loginMessage" class="tabmessage" aria-live="polite"></p>
+ </div>
+</section>
+<section id="deniedSection" class="authbox hidden"><div class="panel"><h1>لا توجد صلاحية إدارية</h1><p class="muted">الحساب مسجّل، لكنه غير مضاف إلى قائمة المديرين المعتمدين. لن تظهر أي بيانات إدارية لهذا الحساب.</p><button id="deniedLogout" class="secondary">تسجيل الخروج</button></div></section>
+<section id="dashboardSection" class="hidden">
+ <div class="panelhead"><div><h1>لوحة إدارة سَكَن</h1><div class="muted">إدارة الإعلانات والمستخدمين وطلبات التواصل والإعدادات</div></div><span class="pill good">Admin access</span></div>
+ <div class="notice">إدارة صلاحيات المديرين متاحة للمديرين المعتمدين فقط، وتُحمى من خلال سياسات قاعدة البيانات.</div>
+ <div class="grid">
+  <div class="card"><div class="muted">كل الإعلانات</div><div class="metric" id="metricListings">—</div></div>
+  <div class="card"><div class="muted">بانتظار المراجعة</div><div class="metric" id="metricPending">—</div></div>
+  <div class="card"><div class="muted">المستخدمون</div><div class="metric" id="metricProfiles">—</div></div>
+  <div class="card"><div class="muted">طلبات التواصل</div><div class="metric" id="metricContacts">—</div></div>
+ </div>
+ <div class="layout">
+  <nav class="admin-tabs" aria-label="أقسام لوحة الإدارة">
+   <div class="admin-tab-group"><a href="#add-listing">+ إضافة سكن</a><a class="active" href="#listings">الإعلانات</a></div>
+   <a href="#users">المستخدمون</a><a href="#contacts">طلبات التواصل</a><a href="#bookings">طلبات الحجز</a><a href="#admins">المديرون</a><a href="#settings">إعدادات الموقع</a><a href="#smart-charge">Smart Charge ⚡</a>
+  </nav>
+  <div>
+   <section class="panel" id="add-listing"><div class="panelhead"><h2>إضافة سكن جديد بواسطة الإدارة</h2></div>
+<p class="muted">الإعلان يُضاف مباشرة باسم حساب الإدارة ويظهر بعد الحفظ. المستخدمون العاديون لا يملكون صلاحية إنشاء إعلانات.</p>
+<form id="adminListingForm">
+<div class="grid" style="grid-template-columns:repeat(2,1fr);margin:10px 0">
+<div><label>المنطقة</label><input name="location" list="minyaLocationSuggestions" required maxlength="220" placeholder="اكتب المنطقة أو اختر اقتراحًا"><datalist id="minyaLocationSuggestions"><option value="المنيا الجديدة"><option value="الحي الأول - المنيا الجديدة"><option value="الحي الثاني - المنيا الجديدة"><option value="الحي الثالث - المنيا الجديدة"><option value="الحي الرابع - المنيا الجديدة"><option value="الحي الخامس - المنيا الجديدة"><option value="حي الزهور - المنيا الجديدة"><option value="الفندقية"><option value="الحي الفندقي - المنيا الجديدة"><option value="حي النوادي - المنيا الجديدة"><option value="التعاونيات الجديدة - الحي الرابع"><option value="عبير سيتي - المنيا الجديدة"><option value="عبير باراديس - المنيا الجديدة"><option value="دار مصر - المنيا الجديدة"><option value="جولدن جيت - المنيا الجديدة"><option value="شلبي"><option value="شلبي الجديدة"><option value="الأخصاص"><option value="دماريس"><option value="طه حسين"><option value="عدلي يكن"><option value="وسط البلد"><option value="شارع الجمهورية"><option value="شارع بورسعيد"><option value="شارع عمر سلطان"><option value="شارع الجيش"><option value="شارع 6 أكتوبر"><option value="شارع عدنان المالكي"><option value="الكورنيش"><option value="أرض سلطان"><option value="أبو هلال"><option value="عزبة شاهين"><option value="عزبة الخشابة"><option value="عزبة القاضي"><option value="عزبة أبو قزمان"><option value="طه السبع"><option value="المنصورة"><option value="عين شمس"><option value="عزبة بدوي"><option value="منطقة الجامعة"><option value="قريب من جامعة المنيا"><option value="قريب من جامعة دراية"></datalist></div>
+<div><label>تفاصيل العنوان</label><input name="address_details" maxlength="300" placeholder="الشارع / علامة مميزة"></div>
+<div><label>السعر الشهري بالجنيه</label><input name="price" type="number" min="1" required></div>
+<div><label>نوع السكن</label><select name="type"><option value="apartment">شقة</option><option value="room">غرفة</option><option value="bed">سرير</option></select></div>
+<div><label>عدد الغرف</label><input name="rooms" type="number" min="1" value="1"></div><div><label>إجمالي الأماكن</label><input name="spots_total" type="number" min="0"></div><div><label>الأماكن المتبقية</label><input name="spots_available" type="number" min="0"></div>
+<div><label>السكن مخصص لـ</label><select name="gender_type" required><option value="">اختر الفئة</option><option value="male_students">👨‍🎓 طلاب</option><option value="female_students">👩‍🎓 طالبات</option></select></div>
+<div><label>الدور</label><input name="floor" maxlength="40" placeholder="مثال: الثالث"></div>
+<div><label>المرافق ضمن السعر؟</label><select name="utilities_included"><option value="false">لا</option><option value="true">نعم</option></select></div>
+<div><label>متاح من تاريخ</label><input name="available_from" type="date"></div>
+</div>
+<label>مميزات السكن (افصل بينها بفاصلة)</label><input name="amenities" maxlength="500" placeholder="واي فاي، تكييف، غسالة، مطبخ">
+<label>وصف السكن</label><textarea name="description" rows="4" maxlength="3000" placeholder="اكتب تفاصيل الغرف، الأثاث، المواصلات، شروط السكن..."></textarea>
+<section class="panel" style="margin:14px 0;padding:14px;border:1px solid #39c98a55;background:#0b2030">
+ <div class="panelhead"><div><h3 style="margin:0">توزيع الغرف والأسرة</h3><p class="muted">أضف الغرف والأسرة هنا مباشرة. الطالب سيشاهد نفس التوزيع ويطلب السرير المتاح.</p></div><button type="button" class="secondary" id="draftAddRoom">+ إضافة غرفة</button></div>
+ <div id="draftRoomSummary" class="room-editor-summary"></div>
+ <div id="draftRoomList" class="room-editor-list"><p class="muted">لم تتم إضافة غرف بعد. اضغط «إضافة غرفة» للبدء.</p></div>
+</section>
+<label>صور وفيديوهات السكن (يمكن اختيار عدة ملفات)</label><input name="media" type="file" accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime" multiple>
+<p class="muted">الصور حتى 5 ميجابايت للفرد، والفيديو حتى 50 ميجابايت للفيديو. الصيغ: JPG, PNG, WEBP, AVIF, MP4, WEBM, MOV.</p>
+<div id="mediaPreview" class="actions" style="margin-top:10px"></div>
+<div class="actions" style="margin-top:12px"><button id="adminListingSubmit" type="submit">إضافة ونشر السكن</button><button id="adminListingCancel" class="secondary" type="button" style="display:none">إلغاء التعديل</button></div>
+<p id="adminListingMessage" class="tabmessage" aria-live="polite"></p>
+</form></section>
+<section class="panel" id="listings"><div class="panelhead"><h2>مراجعة إعلانات السكن</h2><button class="secondary" id="refreshBtn">تحديث البيانات</button></div><div class="tablewrap"><table><thead><tr><th>نوع السكن</th><th>المنطقة</th><th>السعر</th><th>المالك</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="listingRows"><tr><td colspan="6">جارٍ التحميل...</td></tr></tbody></table></div><div id="roomEditor" class="room-editor hidden"><div class="room-editor-toolbar"><div><h2 id="roomEditorTitle">توزيع الغرف والأسرة</h2><p class="muted">التغييرات تظهر هنا فورًا، ولا تُحفظ إلا عند الضغط على حفظ.</p></div><div class="actions"><button type="button" class="secondary" id="addRoomBtn">+ إضافة غرفة</button><button type="button" id="saveRoomDistributionBtn">حفظ التوزيع</button><button type="button" class="secondary" id="closeRoomEditorBtn">إغلاق</button></div></div><div id="roomEditorSummary" class="room-editor-summary" aria-live="polite"></div><div id="roomEditorList" class="room-editor-list"></div><p id="roomEditorMessage" class="room-editor-message" aria-live="polite"></p></div></section>
+   <section class="panel" id="users"><h2>المستخدمون المسجلون</h2><p class="muted">بيانات الحسابات والجامعة والكلية والفرقة والمحافظة والنوع، حسب البيانات التي أدخلها الطالب عند التسجيل.</p><div class="tablewrap"><table><thead><tr><th>الاسم</th><th>النوع</th><th>رقم التواصل</th><th>الجامعة</th><th>الكلية</th><th>الفرقة</th><th>المحافظة</th><th>معرّف الحساب</th></tr></thead><tbody id="userRows"></tbody></table></div></section>
+   <section class="panel" id="contacts"><h2>طلبات التواصل</h2><div class="tablewrap"><table><thead><tr><th>الرسالة</th><th>صاحب السكن</th><th>مقدم الطلب</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody id="contactRows"></tbody></table></div></section>
+   <section class="panel" id="bookings"><div class="panelhead"><div><h2>طلبات حجز الأسرة</h2><p class="muted">الموافقة للمدير فقط · الحجز المؤقت 24 ساعة · بدون عربون</p></div><button class="secondary" id="refreshBookingsBtn" type="button">تحديث الحجوزات</button></div><div class="tablewrap"><table><thead><tr><th>الطالب</th><th>السكن</th><th>الغرفة / السرير</th><th>وقت الطلب</th><th>انتهاء المهلة</th><th>الحالة</th><th>قرار المدير</th></tr></thead><tbody id="bookingRows"><tr><td colspan="7">جارٍ تحميل الحجوزات...</td></tr></tbody></table></div><p class="muted">الطلبات المنتهية تُحرر الأسرة تلقائيًا عند تحديث الحجوزات أو عند محاولة حجز السرير مرة أخرى.</p></section>
+   <section class="panel" id="admins">
+<h2>إدارة المديرين</h2>
+<p class="muted">أضف حسابًا مسجلًا بالفعل في سَكَن باستخدام بريده الإلكتروني، أو أزل صلاحية الإدارة. لن يتم حذف حساب المستخدم نفسه.</p>
+<form id="addAdminForm" class="toolbar" style="margin:14px 0">
+<div style="flex:1;min-width:220px"><label for="newAdminEmail">البريد الإلكتروني للحساب</label><input id="newAdminEmail" name="email" type="email" placeholder="name@example.com" required></div>
+<button id="addAdminBtn" type="submit">إضافة كمدير</button>
+</form>
+<p id="adminManageMessage" class="tabmessage" aria-live="polite"></p>
+<div class="tablewrap"><table><thead><tr><th>البريد الإلكتروني</th><th>معرّف الحساب</th><th>تاريخ الإضافة</th><th>الإجراء</th></tr></thead><tbody id="adminRows"><tr><td colspan="4">جارٍ التحميل...</td></tr></tbody></table></div>
+<p class="muted">لا يمكنك إزالة صلاحيتك من هذه الشاشة؛ اطلب من مدير آخر تنفيذ ذلك. ولا يمكن إزالة آخر مدير في النظام.</p>
+</section>
+
+   <section class="panel" id="smart-charge">
+    <div class="panelhead"><div><h2>⚡ Smart Charge</h2><p class="muted">تحليلات حقيقية من بيانات سَكَن وتوصيات تساعد الإدارة وأصحاب السكن.</p></div><button class="secondary" id="smartRefresh" type="button">تحديث التحليلات</button></div>
+    <p class="muted" id="smartUpdated"></p>
+    <div class="smart-kpis" id="smartKpis"></div>
+    <div class="smart-grid">
+     <article class="smart-chart"><h3>حالة الإعلانات</h3><div id="smartStatus"></div></article>
+     <article class="smart-chart"><h3>أنواع السكن</h3><div id="smartTypes"></div></article>
+     <article class="smart-chart"><h3>أكثر المناطق عرضًا</h3><div id="smartAreas"></div></article>
+     <article class="smart-chart"><h3>نشاط الإعلانات آخر 6 شهور</h3><div id="smartTrend"></div></article>
+     <article class="smart-chart"><h3>متوسط السعر حسب النوع</h3><div id="smartPrices"></div></article>
+     <article class="smart-chart"><h3>حالة طلبات التواصل</h3><div id="smartContacts"></div></article>
+    </div>
+    <div class="smart-insights"><h3>💡 توصيات وفرص</h3><div id="smartInsights"></div></div>
+    <p class="muted">البيانات حسب السجلات المتاحة في قاعدة البيانات، وبحد أقصى 250 سجلًا لكل قسم في الاستعلام الحالي. لا تتوفر حاليًا بيانات زيارات أو مشاهدات الإعلانات.</p>
+   </section>
+   <section class="panel" id="settings"><h2>إعدادات الموقع</h2><p class="muted">الإعدادات محفوظة في جدول site_settings ومحجوبة عن المستخدمين العاديين.</p><div id="settingsList" class="muted">لا توجد إعدادات محفوظة حتى الآن.</div></section>
+  </div>
+ </div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./sakan-config.js"></script>
+<script>
+(() => {
+ const client=window.supabase.createClient(window.SAKAN_SUPABASE_URL,window.SAKAN_SUPABASE_PUBLISHABLE_KEY);
+ const $=id=>document.getElementById(id); const adminTabs=document.querySelector(".admin-tabs");
+ if(adminTabs){
+  const panels=[...document.querySelectorAll("#dashboardSection .layout>div>section.panel")];
+  const activateAdminTab=(hash,scroll=true)=>{
+   const target=panels.find(panel=>"#"+panel.id===hash);
+   if(!target)return;
+   panels.forEach(panel=>panel.classList.toggle("is-active",panel===target));
+   adminTabs.querySelectorAll("a").forEach(link=>link.classList.toggle("active",link.getAttribute("href")===hash));
+   if(scroll)document.getElementById("dashboardSection").scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  adminTabs.addEventListener("click",event=>{
+   const link=event.target.closest("a[href^='#']");
+   if(!link)return;
+   event.preventDefault();
+   activateAdminTab(link.getAttribute("href"));
+  });
+  activateAdminTab("#listings",false);
+ }
+
+ let activeUser=null,listingsCache=[],editingDistribution=null,editingListingId=null;
+ let draftRooms=[];
+ const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const date=value=>value?new Date(value).toLocaleDateString("ar-EG"):"—";
+ const statusLabel=s=>({pending:"قيد المراجعة",published:"منشور",rejected:"مرفوض",archived:"مؤرشف"}[s]||s);const availabilityLabel=s=>({available:"متاح",negotiating:"تم التفاوض",rented:"تم البيع / التأجير",full:"مكتمل العدد",paused:"موقوف مؤقتًا"}[s]||"متاح");
+ function message(text,error=false){$("loginMessage").textContent=text;$("loginMessage").style.color=error?"#ff9b9b":"var(--muted)"}
+ function show(section){["loginSection","deniedSection","dashboardSection"].forEach(id=>$(id).classList.toggle("hidden",id!==section));$("logoutBtn").classList.toggle("hidden",section==="loginSection");}
+ async function signOut(){await client.auth.signOut();activeUser=null;show("loginSection");$("adminIdentity").textContent=""}
+ $("logoutBtn").addEventListener("click",signOut);$("deniedLogout").addEventListener("click",signOut);
+ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget;$("loginSubmit").disabled=true;message("جارٍ تسجيل الدخول...");
+  const {error}=await client.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.password.value});
+  if(error)message(error.message,true);else await checkSession();$("loginSubmit").disabled=false;
+ });
+ async function checkSession(){
+  const {data,error}=await client.auth.getSession();if(error||!data.session){show("loginSection");return}
+  activeUser=data.session.user;$("adminIdentity").textContent=activeUser.email||"حساب مدير";
+  const {data:roles,error:roleError}=await client.from("user_roles").select("role,created_at").eq("user_id",activeUser.id);
+  if(roleError||!(roles||[]).some(r=>r.role==="admin")){show("deniedSection");return}
+  show("dashboardSection");await loadDashboard();
+ }
+ async function loadDashboard(){
+  await client.rpc("admin_expire_stale_bookings");
+  const [listings,profiles,contacts,roles,settings,adminList,roommates,bookings]=await Promise.all([
+   client.from("listings").select("id,owner_id,title,location,address_details,monthly_price,listing_type,rooms,floor,gender_type,utilities_included,available_from,amenities,description,status,availability_status,spots_total,spots_available,room_distribution,rejection_reason,created_at").order("created_at",{ascending:false}).limit(250),
+   client.from("profiles").select("id,display_name,phone,user_type,created_at").order("created_at",{ascending:false}).limit(250),
+   client.from("contact_requests").select("id,requester_id,owner_id,message,status,created_at").order("created_at",{ascending:false}).limit(250),
+   client.from("user_roles").select("user_id,role,created_at").eq("role","admin").order("created_at",{ascending:true}),
+   client.from("site_settings").select("key,value,updated_at").order("key"),
+   client.rpc("list_sakan_admins"),
+   client.from("roommate_profiles").select("user_id,university,faculty,study_year,governorate,gender_type,is_active,is_paused,created_at").limit(250),
+   client.from("bookings").select("id,listing_id,room_id,bed_id,requester_id,status,requested_at,expires_at,decided_at,decision_note").order("requested_at",{ascending:false}).limit(500)
+  ]);
+  const failed=[listings,profiles,contacts,roles,settings,adminList,roommates,bookings].find(x=>x.error);
+  if(failed){alert("تعذر تحميل لوحة الإدارة: "+failed.error.message);return}
+  const L=listings.data||[],P=profiles.data||[],C=contacts.data||[],R=roles.data||[],S=settings.data||[],A=adminList.data||[],M=roommates.data||[],B=bookings.data||[];listingsCache=L;
+  $("metricListings").textContent=L.length;$("metricPending").textContent=L.filter(x=>x.status==="pending").length;$("metricProfiles").textContent=P.length;$("metricContacts").textContent=C.length;
+  const profileById=new Map(P.map(p=>[p.id,p]));
+  $("listingRows").innerHTML=L.map(x=>'<tr><td>'+esc(({apartment:"شقة",room:"غرفة",bed:"سرير"})[x.listing_type]||x.listing_type)+'</td><td>'+esc(x.location)+'</td><td>'+Number(x.monthly_price).toLocaleString("ar-EG")+' جنيه</td><td>'+esc(profileById.get(x.owner_id)?.display_name||x.owner_id.slice(0,8))+'</td><td>'+esc(statusLabel(x.status))+'<br><small>'+esc(availabilityLabel(x.availability_status))+' · '+(x.spots_available==null?"العدد غير محدد":x.spots_available+" متبقي")+'</small></td><td><div class="actions">'+(x.status!=="published"?'<button class="green" data-action="publish" data-id="'+x.id+'">موافقة ونشر</button>':"")+'<button class="secondary" data-action="edit" data-id="'+x.id+'">تعديل كل التفاصيل</button>'+(x.status!=="rejected"?'<button class="danger" data-action="reject" data-id="'+x.id+'">رفض</button>':"")+'<button class="secondary" data-action="archive" data-id="'+x.id+'">أرشفة</button><button class="danger" data-action="delete" data-id="'+x.id+'">حذف نهائي</button><button class="green" data-action="rooms" data-id="'+x.id+'">توزيع الغرف والأسرة</button><select data-availability="'+x.id+'"><option value="available" '+(x.availability_status==="available"?"selected":"")+'>متاح</option><option value="negotiating" '+(x.availability_status==="negotiating"?"selected":"")+'>تم التفاوض</option><option value="rented" '+(x.availability_status==="rented"?"selected":"")+'>تم البيع / التأجير</option><option value="full" '+(x.availability_status==="full"?"selected":"")+'>مكتمل العدد</option><option value="paused" '+(x.availability_status==="paused"?"selected":"")+'>إيقاف مؤقت</option></select><input type="number" min="0" placeholder="المتبقي" data-spots="'+x.id+'" value="'+(x.spots_available??"")+'" style="width:75px"><button class="green" data-action="save-spots" data-id="'+x.id+'">حفظ العدد</button></div></td></tr>').join("")||'<tr><td colspan="6">لا توجد إعلانات حتى الآن.</td></tr>';
+  const studentById=new Map(M.map(m=>[m.user_id,m]));
+  $("userRows").innerHTML=P.map(p=>{const m=studentById.get(p.id)||{};return '<tr><td>'+esc(p.display_name||"—")+'</td><td>'+esc(p.user_type)+'</td><td>'+esc(p.phone||"—")+'</td><td>'+esc(m.university||"—")+'</td><td>'+esc(m.faculty||"—")+'</td><td>'+esc(m.study_year||"—")+'</td><td>'+esc(m.governorate||"—")+'</td><td><small>'+esc(p.id)+'</small></td></tr>';}).join("")||'<tr><td colspan="8">لا يوجد مستخدمون.</td></tr>';
+  $("contactRows").innerHTML=C.map(c=>'<tr><td>'+esc(c.message)+'</td><td>'+esc(profileById.get(c.owner_id)?.display_name||c.owner_id.slice(0,8))+'</td><td>'+esc(profileById.get(c.requester_id)?.display_name||c.requester_id.slice(0,8))+'</td><td>'+esc(c.status)+'</td><td><select data-contact="'+c.id+'"><option value="new" '+(c.status==="new"?"selected":"")+'>جديد</option><option value="read" '+(c.status==="read"?"selected":"")+'>تمت المراجعة</option><option value="closed" '+(c.status==="closed"?"selected":"")+'>مغلق</option></select></td></tr>').join("")||'<tr><td colspan="5">لا توجد طلبات تواصل.</td></tr>';
+  const bookingStatus={pending:"بانتظار موافقة المدير",confirmed:"مؤكد",rejected:"مرفوض",expired:"انتهت المهلة",cancelled:"ملغي"};
+  const listingById=new Map(L.map(x=>[x.id,x]));
+  $("bookingRows").innerHTML=B.map(b=>{
+    const listing=listingById.get(b.listing_id)||{};
+    const student=profileById.get(b.requester_id)||{};
+    const active=b.status==="pending";
+    return '<tr><td>'+esc(student.display_name||b.requester_id.slice(0,8))+'<br><small>'+esc(student.phone||"")+'</small></td><td>'+esc(listing.location||"سكن غير متاح")+'<br><small>'+esc(listing.listing_type||"")+'</small></td><td><small>'+esc(b.room_id.slice(0,8))+' / '+esc(b.bed_id.slice(0,8))+'</small></td><td>'+date(b.requested_at)+'</td><td>'+date(b.expires_at)+'</td><td>'+esc(bookingStatus[b.status]||b.status)+'</td><td>'+(active?'<div class="actions"><button class="green" data-booking-decision="approve" data-booking-id="'+b.id+'">موافقة وتأكيد</button><button class="danger" data-booking-decision="reject" data-booking-id="'+b.id+'">رفض وتحرير السرير</button></div>':esc(b.decision_note||"—"))+'</td></tr>';
+  }).join("")||'<tr><td colspan="7">لا توجد طلبات حجز حتى الآن.</td></tr>';
+  $("adminRows").innerHTML=A.map(r=>'<tr><td>'+esc(r.email||"بريد غير متاح")+'</td><td><small>'+esc(r.user_id)+'</small></td><td>'+date(r.created_at)+'</td><td>'+(r.user_id===activeUser.id?'<span class="pill good">حسابك الحالي</span>':'<button class="danger" data-remove-admin="'+esc(r.user_id)+'">إزالة الصلاحية</button>')+'</td></tr>').join("")||'<tr><td colspan="4">لم يتم تعيين مديرين بعد.</td></tr>';
+  $("settingsList").innerHTML=S.map(s=>'<div style="border-bottom:1px solid var(--line);padding:8px 0"><strong>'+esc(s.key)+'</strong><pre style="white-space:pre-wrap;color:var(--muted)">'+esc(JSON.stringify(s.value))+'</pre></div>').join("")||"لا توجد إعدادات محفوظة حتى الآن.";
+  renderSmart(L,P,C,M);
+ }
+ $("addAdminForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const form=e.currentTarget,button=$("addAdminBtn"),msg=$("adminManageMessage");
+  const email=form.elements.email.value.trim().toLowerCase();
+  if(!email)return;
+  button.disabled=true;msg.style.color="var(--muted)";msg.textContent="جارٍ إضافة المدير...";
+  const {data,error}=await client.rpc("add_admin_by_email",{target_email:email});
+  if(error){msg.textContent="تعذرت إضافة المدير: "+error.message;msg.style.color="#ff9b9b";}
+  else{msg.textContent="تم منح صلاحية الإدارة للحساب: "+(data?.[0]?.email||email);form.reset();await loadDashboard();}
+  button.disabled=false;
+ });
+ $("adminRows").addEventListener("click",async e=>{
+  const button=e.target.closest("[data-remove-admin]");
+  if(!button)return;
+  const userId=button.dataset.removeAdmin;
+  if(userId===activeUser?.id){alert("لا يمكنك إزالة صلاحيتك من هنا. اطلب من مدير آخر تنفيذ ذلك.");return;}
+  if(!confirm("هل أنت متأكد من إزالة صلاحية الإدارة عن هذا الحساب؟ لن يتم حذف الحساب أو بياناته."))return;
+  button.disabled=true;
+  const {error}=await client.from("user_roles").delete().eq("user_id",userId).eq("role","admin");
+  if(error){alert("تعذرت إزالة الصلاحية: "+error.message);button.disabled=false;}
+  else{$("adminManageMessage").textContent="تمت إزالة صلاحية الإدارة فقط، والحساب وبياناته لم تُحذف.";await loadDashboard();}
+ });
+ $("listingRows").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-action]");if(!b)return;const id=b.dataset.id,action=b.dataset.action;let update={};
+  if(action==="edit"){await startListingEdit(id);return;}
+  if(action==="publish")update={status:"published",rejection_reason:null};
+  if(action==="reject"){const reason=prompt("سبب الرفض (اختياري):")||"";update={status:"rejected",rejection_reason:reason};}
+  if(action==="archive")update={status:"archived"};
+  if(action==="rooms"){openRoomEditor(id);return;}
+  if(action==="delete"){
+   const listing=listingsCache.find(x=>x.id===id);
+   const title=listing?.title||"هذا السكن";
+   if(!confirm("تحذير: سيتم حذف «"+title+"» نهائيًا من قاعدة البيانات، ولن يمكن استعادته. سيتم حذف الصور والفيديوهات المرتبطة به أيضًا. هل تريد المتابعة؟"))return;
+   b.disabled=true;b.textContent="جارٍ الحذف...";
+   try{
+    const {data:media,error:mediaError}=await client.from("listing_images").select("object_path").eq("listing_id",id);
+    if(mediaError)throw mediaError;
+    const paths=(media||[]).map(item=>item.object_path).filter(Boolean);
+    if(paths.length){
+     const {error:storageError}=await client.storage.from("listing-photos").remove(paths);
+     if(storageError)throw storageError;
+    }
+    const {error:deleteError}=await client.from("listings").delete().eq("id",id);
+    if(deleteError)throw deleteError;
+    if(editingDistribution?.id===id){editingDistribution=null;$("roomEditor").classList.add("hidden");}
+    alert("تم حذف السكن «"+title+"» نهائيًا.");
+    await loadDashboard();
+   }catch(error){
+    alert("تعذر حذف السكن بالكامل: "+(error.message||"خطأ غير معروف")+"\nلم نكمل الحذف من قاعدة البيانات إذا فشلت خطوة حذف الوسائط.");
+    b.disabled=false;b.textContent="حذف نهائي";
+   }
+   return;
+  }
+  if(action==="save-spots"){const v=document.querySelector('[data-spots="'+id+'"]')?.value.trim(),total=Number(listingsCache.find(x=>x.id===id)?.spots_total);if(v!==""&&(!Number.isInteger(Number(v))||Number(v)<0||(total>0&&Number(v)>total))){alert("راجع عدد الأماكن المتبقية.");return;}update={spots_available:v===""?null:Number(v)};}
+  b.disabled=true;const {error}=await client.from("listings").update(update).eq("id",id);
+  if(error)alert("فشل تحديث الإعلان: "+error.message);else await loadDashboard();b.disabled=false;
+ });
+ $("listingRows").addEventListener("change",async e=>{const el=e.target.closest("[data-availability]");if(!el)return;const {error}=await client.from("listings").update({availability_status:el.value}).eq("id",el.dataset.availability);if(error)alert("فشل تحديث حالة السكن: "+error.message);await loadDashboard();});
+ $("refreshBookingsBtn").addEventListener("click",loadDashboard);
+ $("bookingRows").addEventListener("click",async e=>{
+  const btn=e.target.closest("[data-booking-decision]");if(!btn)return;
+  const decision=btn.dataset.bookingDecision;
+  const promptText=decision==="reject"?"سبب الرفض (اختياري):":"ملاحظة للطلب (اختياري):";
+  const note=window.prompt(promptText)||null;
+  btn.disabled=true;
+  const {data,error}=await client.rpc("admin_decide_booking",{p_booking_id:btn.dataset.bookingId,p_decision:decision,p_note:note});
+  if(error){alert(error.message||"تعذر تحديث الحجز.");btn.disabled=false;return;}
+  if(data?.status==="expired")alert("انتهت مهلة الحجز قبل اتخاذ القرار، وتم تحرير السرير.");
+  await loadDashboard();
+ });
+ $("contactRows").addEventListener("change",async e=>{
+  const el=e.target.closest("select[data-contact]");if(!el)return;
+  const {error}=await client.from("contact_requests").update({status:el.value}).eq("id",el.dataset.contact);
+  if(error)alert("فشل تحديث الطلب: "+error.message);else await loadDashboard();
+ });
+ $("adminListingForm").elements.media.addEventListener("change",e=>{
+  const files=Array.from(e.target.files||[]);$("mediaPreview").innerHTML=files.map(f=>'<span class="pill good">'+esc(f.name)+' · '+(f.type.startsWith("video/")?"فيديو":"صورة")+'</span>').join("");
+ });
+ async function startListingEdit(id){
+  const x=listingsCache.find(item=>item.id===id);if(!x)return;
+  const f=$("adminListingForm");editingListingId=id;
+  try{draftRooms=await loadListingInventory(id);}catch(error){alert("تعذر تحميل غرف السكن: "+error.message);draftRooms=[];}renderDraftRooms();
+  f.elements.location.value=x.location||"";f.elements.address_details.value=x.address_details||"";
+  f.elements.price.value=x.monthly_price??"";f.elements.type.value=x.listing_type||"apartment";f.elements.rooms.value=x.rooms??1;
+  f.elements.spots_total.value=x.spots_total??"";f.elements.spots_available.value=x.spots_available??"";
+  f.elements.gender_type.value=x.gender_type||"";f.elements.floor.value=x.floor||"";f.elements.utilities_included.value=String(!!x.utilities_included);
+  f.elements.available_from.value=x.available_from||"";f.elements.amenities.value=(x.amenities||[]).join(", ");f.elements.description.value=x.description||"";f.elements.media.value="";
+  $("mediaPreview").innerHTML='<span class="pill good">سيتم الاحتفاظ بالصور والفيديوهات الحالية، ويمكن إضافة ملفات جديدة.</span>';
+  $("adminListingSubmit").textContent="حفظ التعديلات";$("adminListingCancel").style.display="inline-flex";
+  $("adminListingMessage").style.color="var(--muted)";$("adminListingMessage").textContent="تعديل بيانات السكن في "+(x.location||"");
+  $("add-listing").scrollIntoView({behavior:"smooth",block:"start"});
+ }
+ function cancelListingEdit(){editingListingId=null;draftRooms=[];renderDraftRooms();$("adminListingForm").reset();$("mediaPreview").innerHTML="";$("adminListingSubmit").textContent="إضافة ونشر السكن";$("adminListingCancel").style.display="none";$("adminListingMessage").textContent="";}
+ $("adminListingCancel").addEventListener("click",cancelListingEdit);
+ $("adminListingForm").addEventListener("submit",async e=>{
+  e.preventDefault();const form=e.currentTarget,button=$("adminListingSubmit"),msg=$("adminListingMessage");
+  button.disabled=true;msg.textContent="جارٍ حفظ الإعلان...";
+  try{
+   if(!activeUser)throw new Error("سجّل الدخول بحساب الإدارة أولاً.");
+   if(form.elements.location.value.trim().length<2||form.elements.location.value.trim().length>160)throw new Error("اكتب منطقة من حرفين إلى 160 حرفًا.");
+   if(form.elements.description.value.trim().length>5000)throw new Error("وصف السكن يجب ألا يتجاوز 5000 حرف.");
+   if(Number(form.elements.rooms.value)<1||Number(form.elements.rooms.value)>30)throw new Error("عدد الغرف لازم يكون من 1 إلى 30.");
+   const files=Array.from(form.elements.media.files||[]);
+   if(files.length>30)throw new Error("يمكن إضافة 30 ملفًا كحد أقصى للإعلان الواحد.");
+   const allowedImages=["image/jpeg","image/png","image/webp","image/avif"];
+   const allowedVideos=["video/mp4","video/webm","video/quicktime"];
+   for(const file of files){
+    const isImage=allowedImages.includes(file.type),isVideo=allowedVideos.includes(file.type);
+    if(!isImage&&!isVideo)throw new Error("صيغة غير مدعومة: "+file.name);
+    if(isImage&&file.size>5*1024*1024)throw new Error("كل صورة يجب ألا تتجاوز 5 ميجابايت: "+file.name);
+    if(isVideo&&file.size>50*1024*1024)throw new Error("كل فيديو يجب ألا يتجاوز 50 ميجابايت: "+file.name);
+   }
+   const totalRaw=form.elements.spots_total.value.trim(),availableRaw=form.elements.spots_available.value.trim(),total=totalRaw===""?null:Number(totalRaw),available=availableRaw===""?null:Number(availableRaw);if(total!==null&&(!Number.isInteger(total)||total<0)||available!==null&&(!Number.isInteger(available)||available<0||(total!==null&&available>total)))throw new Error("راجع إجمالي الأماكن والأماكن المتبقية.");
+   const existing=editingListingId?listingsCache.find(x=>x.id===editingListingId):null;
+   const row={owner_id:existing?.owner_id||activeUser.id,title:(({apartment:"شقة",room:"غرفة",bed:"سرير"})[form.elements.type.value]||"سكن")+" في "+form.elements.location.value.trim(),location:form.elements.location.value.trim(),address_details:form.elements.address_details.value.trim(),monthly_price:Number(form.elements.price.value),listing_type:form.elements.type.value,rooms:Number(form.elements.rooms.value)||1,gender_type:form.elements.gender_type.value,spots_total:total,spots_available:available,availability_status:existing?.availability_status||(available===0?"full":"available"),floor:form.elements.floor.value.trim(),utilities_included:form.elements.utilities_included.value==="true",available_from:form.elements.available_from.value||null,amenities:form.elements.amenities.value.split(",").map(x=>x.trim()).filter(Boolean),description:form.elements.description.value.trim(),status:existing?.status||"published"};
+   let listingId=editingListingId;
+   if(existing){const {error:updateError}=await client.from("listings").update(row).eq("id",listingId);if(updateError)throw updateError;}
+   else{const {data:created,error}=await client.from("listings").insert(row).select("id").single();if(error)throw error;listingId=created.id;}
+   await saveDraftInventory(listingId);
+   const uploadedPaths=[];
+   try{
+    for(let i=0;i<files.length;i++){
+     const file=files[i],safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-80)||"media";
+     const path=activeUser.id+"/"+listingId+"/"+String(i+1).padStart(2,"0")+"_"+crypto.randomUUID()+"_"+safeName;
+     const {error:uploadError}=await client.storage.from("listing-photos").upload(path,file,{contentType:file.type,upsert:false});
+     if(uploadError)throw uploadError;
+     uploadedPaths.push(path);
+     const mediaType=allowedVideos.includes(file.type)?"video":"image";
+     const {error:mediaError}=await client.from("listing_images").insert({listing_id:listingId,owner_id:existing?.owner_id||activeUser.id,object_path:path,alt_text:row.title,caption:file.name,media_type:mediaType,sort_order:i});
+     if(mediaError)throw mediaError;
+    }
+   }catch(mediaError){
+    if(uploadedPaths.length)await client.storage.from("listing-photos").remove(uploadedPaths);
+    if(!existing)await client.from("listings").delete().eq("id",listingId);
+    throw mediaError;
+   }
+   const wasEditing=!!existing;cancelListingEdit();msg.style.color="var(--muted)";msg.textContent=wasEditing?"تم حفظ تعديلات الإعلان والغرف والأسرة بنجاح.":"تم نشر السكن وحفظ الغرف والأسرة وإضافة "+files.length+" ملف وسائط بنجاح.";await loadDashboard();
+  }catch(error){msg.textContent="تعذر إضافة السكن: "+(error.message||"خطأ غير معروف");msg.style.color="#ff9b9b";}
+  finally{button.disabled=false;}
+ });
+
+ function newDraftRoom(){return {id:crypto.randomUUID(),name:"غرفة "+(draftRooms.length+1),beds:[]};}
+ function renderDraftRooms(){
+  const total=draftRooms.reduce((n,r)=>n+r.beds.length,0),free=draftRooms.reduce((n,r)=>n+r.beds.filter(b=>b.status==="available").length,0);
+  $("draftRoomSummary").innerHTML='<span>🚪 '+draftRooms.length+' غرفة</span><span>🛏️ '+total+' سرير</span><span class="free">متاح: '+free+'</span><span class="busy">مشغول: '+(total-free)+'</span>';
+  $("draftRoomList").innerHTML=draftRooms.map((room,ri)=>'<article class="draft-room-card"><div class="draft-room-head"><input maxlength="60" data-draft-room-name="'+ri+'" value="'+esc(room.name)+'" aria-label="اسم الغرفة"><button type="button" class="danger" data-draft-remove-room="'+ri+'">حذف الغرفة</button></div><div class="draft-bed-list">'+room.beds.map((bed,bi)=>'<span class="draft-bed '+(bed.status==="available"?'':'occupied')+'">🛏️ سرير '+(bi+1)+' · '+(bed.status==="available"?'متاح':'مشغول')+' <button type="button" data-draft-toggle-bed="'+ri+':'+bi+'" title="تغيير الحالة">↻</button><button type="button" data-draft-remove-bed="'+ri+':'+bi+'" title="حذف السرير">×</button></span>').join('')+'</div><div class="draft-room-actions"><button type="button" class="secondary" data-draft-add-bed="'+ri+'">+ إضافة سرير</button></div></article>').join('')||'<p class="muted">لم تتم إضافة غرف بعد. اضغط «إضافة غرفة» للبدء.</p>';
+ }
+ $("draftAddRoom").addEventListener("click",()=>{if(draftRooms.length>=30)return alert("الحد الأقصى 30 غرفة.");draftRooms.push(newDraftRoom());renderDraftRooms();});
+ $("draftRoomList").addEventListener("click",e=>{
+  const add=e.target.closest("[data-draft-add-bed]");if(add){const r=draftRooms[Number(add.dataset.draftAddBed)];if(r.beds.length>=60)return alert("الحد الأقصى 60 سريرًا للغرفة.");r.beds.push({id:crypto.randomUUID(),status:"available"});renderDraftRooms();return;}
+  const toggle=e.target.closest("[data-draft-toggle-bed]");if(toggle){const [r,b]=toggle.dataset.draftToggleBed.split(":").map(Number);draftRooms[r].beds[b].status=draftRooms[r].beds[b].status==="available"?"occupied":"available";renderDraftRooms();return;}
+  const removeBed=e.target.closest("[data-draft-remove-bed]");if(removeBed){const [r,b]=removeBed.dataset.draftRemoveBed.split(":").map(Number);draftRooms[r].beds.splice(b,1);renderDraftRooms();return;}
+  const removeRoom=e.target.closest("[data-draft-remove-room]");if(removeRoom){draftRooms.splice(Number(removeRoom.dataset.draftRemoveRoom),1);renderDraftRooms();}
+ });
+ $("draftRoomList").addEventListener("input",e=>{const el=e.target.closest("[data-draft-room-name]");if(el)draftRooms[Number(el.dataset.draftRoomName)].name=el.value;});
+ async function saveDraftInventory(listingId){
+  if(!draftRooms.length)return;
+  const rooms=draftRooms.map((r,i)=>({id:r.id,name:String(r.name||"").trim()||("غرفة "+(i+1)),beds:r.beds.map(b=>({id:b.id,status:b.status}))}));
+  const total=rooms.reduce((n,r)=>n+r.beds.length,0);
+  if(rooms.length>30||total>60)throw new Error("الحد الأقصى 30 غرفة و60 سريرًا للإعلان.");
+  const {error}=await client.rpc("admin_save_listing_inventory",{p_listing_id:listingId,p_rooms:rooms});
+  if(error)throw error;
+ }
+ function newRoom(){return {id:crypto.randomUUID(),name:"غرفة جديدة",beds:[]};}
+ function newBed(){return {id:crypto.randomUUID(),status:"available"};}
+ async function loadListingInventory(id){
+  const {data:roomRows,error:roomError}=await client.from("listing_rooms").select("id,name,sort_order").eq("listing_id",id).order("sort_order");
+  if(roomError)throw roomError;
+  const ids=(roomRows||[]).map(r=>r.id);
+  const {data:bedRows,error:bedError}=ids.length?await client.from("listing_beds").select("id,room_id,status,sort_order").in("room_id",ids).order("sort_order"):{data:[],error:null};
+  if(bedError)throw bedError;
+  const byRoom=new Map();
+  (bedRows||[]).forEach(b=>{if(!byRoom.has(b.room_id))byRoom.set(b.room_id,[]);byRoom.get(b.room_id).push({id:b.id,status:b.status==="available"?"available":b.status==="reserved"?"reserved":"occupied"});});
+  return (roomRows||[]).map(r=>({id:r.id,name:r.name,beds:byRoom.get(r.id)||[]}));
+ }
+ async function openRoomEditor(id){
+  const listing=listingsCache.find(x=>x.id===id);if(!listing)return;
+  $("roomEditorTitle").textContent="توزيع الغرف والأسرة · "+listing.title;
+  $("roomEditor").classList.remove("hidden");$("roomEditorMessage").textContent="جارٍ تحميل الغرف والأسرة من قاعدة البيانات...";
+  $("roomEditorList").innerHTML="";
+  $("roomEditor").scrollIntoView({behavior:"smooth",block:"center"});
+  try{
+   const rooms=await loadListingInventory(id);
+   editingDistribution={id,rooms};
+   $("roomEditorMessage").textContent=rooms.length?"تم تحميل التوزيع المحفوظ.":"لا توجد غرف لهذا الإعلان بعد. اضغط «إضافة غرفة» لإنشائها.";
+   renderRoomEditor();
+  }catch(error){
+   editingDistribution=null;
+   $("roomEditorMessage").textContent="تعذر تحميل الغرف والأسرة: "+(error.message||"خطأ غير معروف");
+  }
+ }
+ function renderRoomEditor(){
+  if(!editingDistribution)return;
+  const rooms=editingDistribution.rooms;
+  const total=rooms.reduce((n,r)=>n+(r.beds||[]).length,0);
+  const free=rooms.reduce((n,r)=>n+(r.beds||[]).filter(b=>b.status==="available").length,0);
+  const busy=total-free;
+  $("roomEditorSummary").innerHTML='<span>🚪 '+rooms.length+' غرفة</span><span>🛏️ '+total+' سرير</span><span class="free">متاح: '+free+'</span><span class="busy">محجوز / مشغول: '+busy+'</span>';
+  $("roomEditorList").innerHTML=rooms.map((room,ri)=>{
+   const beds=room.beds||[],roomFree=beds.filter(b=>b.status==="available").length,roomBusy=beds.length-roomFree;
+   return '<article class="room-edit-card"><div class="room-edit-head"><input type="text" maxlength="60" data-room-name="'+ri+'" value="'+esc(room.name||("غرفة "+(ri+1)))+'" aria-label="اسم الغرفة"><button type="button" class="danger" data-remove-room="'+ri+'">حذف الغرفة</button></div><div class="room-counts"><span>🛏️ '+beds.length+' '+(beds.length===1?'سرير':beds.length===2?'سريرين':'أسرة')+'</span><span class="room-count-free">متاح '+roomFree+'</span><span class="room-count-busy">محجوز / مشغول '+roomBusy+'</span></div><div class="bed-edit-list">'+beds.map((bed,bi)=>{const occupied=bed.status==="occupied",reserved=bed.status==="reserved";return '<button type="button" class="bed-edit '+(reserved?'reserved':occupied?'occupied':'')+'" data-toggle-bed="'+ri+':'+bi+'" title="اضغط لتغيير الحالة"><span class="bed-visual" aria-hidden="true">🛏️</span><span>سرير '+(bi+1)+'</span><strong>'+(reserved?'محجوز مؤقتًا':occupied?'محجوز / مشغول':'متاح')+'</strong></button><button type="button" class="danger" data-remove-bed="'+ri+':'+bi+'" aria-label="حذف السرير">×</button>';}).join('')+'</div><div class="room-editor-actions"><button type="button" class="secondary" data-add-bed="'+ri+'">+ إضافة سرير</button></div></article>';
+  }).join("")||'<p class="muted">لم تتم إضافة غرف بعد. اضغط «إضافة غرفة» للبدء.</p>';
+  $("roomEditorMessage").textContent="معاينة غير محفوظة · "+rooms.length+" غرفة · "+total+" سرير · "+free+" متاح · "+busy+" محجوز / مشغول";
+ }
+ $("addRoomBtn").addEventListener("click",()=>{if(!editingDistribution)return;if(editingDistribution.rooms.length>=30){$("roomEditorMessage").textContent="الحد الأقصى 30 غرفة.";return;}editingDistribution.rooms.push(newRoom());renderRoomEditor();});
+ $("roomEditorList").addEventListener("input",e=>{const el=e.target.closest("[data-room-name]");if(!el||!editingDistribution)return;editingDistribution.rooms[Number(el.dataset.roomName)].name=el.value;});
+ $("roomEditorList").addEventListener("click",e=>{
+  if(!editingDistribution)return;
+  const t=e.target.closest("[data-toggle-bed]");if(t){const [r,b]=t.dataset.toggleBed.split(":").map(Number),bed=editingDistribution.rooms[r].beds[b];bed.status=bed.status==="available"?"occupied":"available";renderRoomEditor();return;}
+  const rb=e.target.closest("[data-remove-bed]");if(rb){const [r,b]=rb.dataset.removeBed.split(":").map(Number);editingDistribution.rooms[r].beds.splice(b,1);renderRoomEditor();return;}
+  const rr=e.target.closest("[data-remove-room]");if(rr){editingDistribution.rooms.splice(Number(rr.dataset.removeRoom),1);renderRoomEditor();return;}
+  const ab=e.target.closest("[data-add-bed]");if(ab){const beds=editingDistribution.rooms[Number(ab.dataset.addBed)].beds;if(beds.length>=60){$("roomEditorMessage").textContent="الحد الأقصى 60 سريرًا للإعلان.";return;}beds.push(newBed());renderRoomEditor();}
+ });
+ $("closeRoomEditorBtn").addEventListener("click",()=>{$("roomEditor").classList.add("hidden");editingDistribution=null;});
+ $("saveRoomDistributionBtn").addEventListener("click",async()=>{
+  if(!editingDistribution)return;
+  const button=$("saveRoomDistributionBtn"),rooms=editingDistribution.rooms.map((r,i)=>({id:r.id||crypto.randomUUID(),name:String(r.name||"").trim()||("غرفة "+(i+1)),beds:(r.beds||[]).map(b=>({id:b.id||crypto.randomUUID(),status:b.status==="occupied"?"occupied":"available"}))}));
+  const total=rooms.reduce((n,r)=>n+r.beds.length,0);
+  if(rooms.length>30||total>60){$("roomEditorMessage").textContent="الحد الأقصى 30 غرفة و60 سريرًا للإعلان.";return;}
+  button.disabled=true;$("roomEditorMessage").textContent="جارٍ حفظ التوزيع...";
+  const {error}=await client.rpc("admin_save_listing_inventory",{p_listing_id:editingDistribution.id,p_rooms:rooms});
+  if(error){$("roomEditorMessage").textContent="تعذر حفظ التوزيع: "+error.message;button.disabled=false;return;}
+  const savedId=editingDistribution.id;button.disabled=false;await loadDashboard();
+  try{editingDistribution={id:savedId,rooms:await loadListingInventory(savedId)};$("roomEditorMessage").textContent="تم حفظ التوزيع وإعادة تحميله من قاعدة البيانات بنجاح.";renderRoomEditor();}
+  catch(refreshError){$("roomEditorMessage").textContent="تم الحفظ، لكن تعذر إعادة تحميل التوزيع: "+(refreshError.message||"خطأ غير معروف");}
+ });
+
+
+ function fmt(n){return Number(n||0).toLocaleString("ar-EG",{maximumFractionDigits:1});}
+ function bars(id,items){const el=$(id);if(!items.length){el.textContent="لا توجد بيانات كافية حتى الآن.";return;}const max=Math.max(1,...items.map(x=>x.v));el.innerHTML='<div class="smart-bars">'+items.map(x=>'<div class="smart-bar"><span>'+esc(x.n)+'</span><div class="smart-track"><div class="smart-fill" style="width:'+Math.max(2,x.v/max*100)+'%"></div></div><b>'+fmt(x.v)+'</b></div>').join("")+'</div>';}
+ function renderSmart(L,P,C,M){
+  const pub=L.filter(x=>x.status==="published"),prices=pub.map(x=>Number(x.monthly_price)||0).filter(x=>x>0),avg=prices.length?prices.reduce((a,b)=>a+b,0)/prices.length:0,free=L.reduce((a,x)=>a+(Number(x.spots_available)||0),0),allBeds=L.reduce((a,x)=>a+(Number(x.spots_total)||0),0),active=M.filter(x=>x.is_active&&!x.is_paused).length;
+  const k=[["كل الإعلانات",L.length],["الإعلانات المنشورة",pub.length],["بانتظار المراجعة",L.filter(x=>x.status==="pending").length],["متوسط السعر",fmt(avg)+" ج"],["المستخدمون",P.length],["طلبات التواصل",C.length],["أسرة متاحة",free],["شركاء سكن نشطون",active]];
+  $("smartKpis").innerHTML=k.map(x=>'<div class="smart-kpi"><strong>'+x[1]+'</strong><span>'+x[0]+'</span></div>').join("");
+  const labels={pending:"قيد المراجعة",published:"منشور",rejected:"مرفوض",archived:"مؤرشف"};
+  bars("smartStatus",Object.keys(labels).map(k=>({n:labels[k],v:L.filter(x=>x.status===k).length})).filter(x=>x.v));
+  const types={apartment:"شقة",room:"غرفة",bed:"سرير"};
+  bars("smartTypes",Object.keys(types).map(k=>({n:types[k],v:pub.filter(x=>x.listing_type===k).length})).filter(x=>x.v));
+  const areas={};pub.forEach(x=>{const a=x.location||"غير محدد";areas[a]=(areas[a]||0)+1;});
+  bars("smartAreas",Object.entries(areas).sort((a,b)=>b[1]-a[1]).slice(0,7).map(x=>({n:x[0],v:x[1]})));
+  const months=new Map();for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const key=d.getFullYear()+"-"+(d.getMonth()+1);months.set(key,{n:d.toLocaleDateString("ar-EG",{month:"short"}),v:0});}
+  L.forEach(x=>{if(!x.created_at)return;const d=new Date(x.created_at),key=d.getFullYear()+"-"+(d.getMonth()+1);if(months.has(key))months.get(key).v++;});
+  const vals=Array.from(months.values()),peak=Math.max(1,...vals.map(x=>x.v));
+  $("smartTrend").innerHTML='<div class="smart-months">'+vals.map(x=>'<div class="smart-month"><b>'+x.v+'</b><i style="height:'+Math.max(3,x.v/peak*100)+'px"></i><span>'+esc(x.n)+'</span></div>').join("")+'</div>';
+  bars("smartPrices",Object.keys(types).map(k=>{const a=pub.filter(x=>x.listing_type===k).map(x=>Number(x.monthly_price)||0).filter(x=>x>0);return {n:types[k],v:a.length?Math.round(a.reduce((p,q)=>p+q,0)/a.length):0};}).filter(x=>x.v));
+  bars("smartContacts",[{n:"جديدة",v:C.filter(x=>x.status==="new").length},{n:"تمت مراجعتها",v:C.filter(x=>x.status==="read").length},{n:"مغلقة",v:C.filter(x=>x.status==="closed").length}]);
+  const tips=[],pending=L.filter(x=>x.status==="pending").length;
+  if(pending)tips.push(["مراجعة الإعلانات",pending+" إعلان ينتظر المراجعة. راجعها لتقليل وقت انتظار أصحاب السكن."]);
+  if(allBeds)tips.push(["تحديث التوفر",free+" سرير متاح من أصل "+allBeds+" سرير مسجل ("+Math.round(free/allBeds*100)+"%). شجّع الملاك على تحديث العدد عند الحجز."]);
+  const top=Object.entries(areas).sort((a,b)=>b[1]-a[1])[0];if(top)tips.push(["تركيز المعروض",top[0]+" هي أكثر منطقة بها إعلانات ("+top[1]+"). قارن ذلك بطلبات الطلاب قبل زيادة المعروض."]);
+  if(avg)tips.push(["مرجع الأسعار","متوسط أسعار الإعلانات المنشورة "+fmt(avg)+" جنيه شهريًا؛ مؤشر للمعروض على سَكَن وليس سعر السوق كله."]);
+  const newC=C.filter(x=>x.status==="new").length;if(newC)tips.push(["متابعة الطلبات",newC+" طلب تواصل جديد يحتاج متابعة."]);
+  if(M.length)tips.push(["شركاء السكن",active+" ملفًا نشطًا من "+M.length+" ملفًا."]);
+  if(!tips.length)tips.push(["ابدأ من هنا","مع إضافة بيانات أكثر ستظهر توصيات أكثر دقة."]);
+  $("smartInsights").innerHTML=tips.map(x=>'<div class="smart-tip"><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>').join("");
+  $("smartUpdated").textContent="آخر تحديث: "+new Date().toLocaleString("ar-EG");
+ }
+ $("smartRefresh").addEventListener("click",loadDashboard);
+ $("refreshBtn").addEventListener("click",loadDashboard);
+ client.auth.onAuthStateChange(()=>setTimeout(checkSession,0));
+ checkSession();
+})();
+</script>
+</body></html>
