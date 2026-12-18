@@ -46,6 +46,13 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
    <div class="field"><label>كلمة المرور</label><input name="password" type="password" autocomplete="current-password" required></div>
    <button id="loginSubmit" style="width:100%">تسجيل الدخول</button>
   </form>
+  <p style="text-align:center;margin:12px 0 0"><a href="#" id="forgotPasswordLink">نسيت كلمة المرور؟ استعادة الدخول</a></p>
+  <div id="recoveryRequestBox" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+   <form id="recoveryRequestForm"><label>اكتب إيميل حساب المدير</label><input name="email" type="email" required autocomplete="email"><button id="recoveryRequestSubmit" type="submit" style="width:100%;margin-top:10px">إرسال رابط الاستعادة</button></form>
+  </div>
+  <div id="recoveryPasswordBox" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+   <h2>تعيين كلمة مرور جديدة</h2><form id="recoveryPasswordForm"><label>كلمة المرور الجديدة</label><input name="password" type="password" minlength="8" required autocomplete="new-password"><label>تأكيد كلمة المرور</label><input name="confirm" type="password" minlength="8" required autocomplete="new-password"><button type="submit" style="width:100%;margin-top:10px">حفظ كلمة المرور</button></form>
+  </div>
   <p id="loginMessage" class="tabmessage" aria-live="polite"></p>
  </div>
 </section>
@@ -161,6 +168,27 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
  function show(section){["loginSection","deniedSection","dashboardSection"].forEach(id=>$(id).classList.toggle("hidden",id!==section));$("logoutBtn").classList.toggle("hidden",section==="loginSection");}
  async function signOut(){await client.auth.signOut();activeUser=null;show("loginSection");$("adminIdentity").textContent=""}
  $("logoutBtn").addEventListener("click",signOut);$("deniedLogout").addEventListener("click",signOut);
+ $("forgotPasswordLink").addEventListener("click",e=>{e.preventDefault();$("recoveryRequestBox").classList.toggle("hidden");$("recoveryPasswordBox").classList.add("hidden");});
+ $("recoveryRequestForm").addEventListener("submit",async e=>{
+  e.preventDefault();const form=e.currentTarget;const btn=$("recoveryRequestSubmit");btn.disabled=true;message("جارٍ إرسال رابط الاستعادة...");
+  const email=form.elements.email.value.trim();const redirectTo=window.location.origin+window.location.pathname;
+  const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo});
+  if(error)message("تعذر إرسال الرابط: "+error.message,true);else message("تم إرسال رابط الاستعادة إن كان البريد مسجلًا. افتح الرسالة.");
+  btn.disabled=false;
+ });
+ $("recoveryPasswordForm").addEventListener("submit",async e=>{
+  e.preventDefault();const form=e.currentTarget;const password=form.elements.password.value;
+  if(password!==form.elements.confirm.value){message("كلمتا المرور غير متطابقتين.",true);return}
+  const btn=form.querySelector("button");btn.disabled=true;message("جارٍ حفظ كلمة المرور...");
+  const {error}=await client.auth.updateUser({password});
+  if(error)message("تعذر تغيير كلمة المرور: "+error.message,true);
+  else {message("تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن.");$("recoveryPasswordBox").classList.add("hidden");await client.auth.signOut();}
+  btn.disabled=false;
+ });
+ client.auth.onAuthStateChange((event)=>{
+  if(event==="PASSWORD_RECOVERY"){$("recoveryPasswordBox").classList.remove("hidden");$("recoveryRequestBox").classList.add("hidden");message("الرابط صحيح. اكتب كلمة المرور الجديدة.");}
+ });
+ if(location.hash.includes("error="))message("رابط الاستعادة غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.",true);
  $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget;$("loginSubmit").disabled=true;message("جارٍ تسجيل الدخول...");
   const {error}=await client.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.password.value});
   if(error)message(error.message,true);else await checkSession();$("loginSubmit").disabled=false;
