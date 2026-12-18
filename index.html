@@ -1964,9 +1964,8 @@ function renderRoomBeds(h){
     if(!myRoommateProfile){list.innerHTML='<div class="empty">بياناتك الدراسية غير مكتملة. راجع بيانات حسابك.</div>';return;}
     const rows=roommateProfiles.filter(p=>p.is_paused!==true&&p.user_id!==currentUser.id&&p.gender_type===myRoommateProfile.gender_type&&!hasOffensiveDisplayName(p.display_name)).map(p=>({...p,score:matchScore(p)})).sort((a,b)=>b.score-a.score);
     list.innerHTML=rows.length?rows.map(p=>{
-      const avatar=p.avatar_path?client.storage.from("roommate-avatars").getPublicUrl(p.avatar_path).data.publicUrl:"";
       const gender=p.gender_type==="male_students"?"طالب":"طالبة";
-      return '<article class="card roommate-profile-card"><div class="roommate-profile-top">'+(avatar?'<img class="roommate-photo" src="'+safe(avatar)+'" alt="الصورة الشخصية">':'<div class="roommate-photo" style="display:grid;place-items:center;font-size:28px">🎓</div>')+'<div><h3>'+safe(p.display_name||"طالب سَكَن")+'</h3><span class="owner">'+safe(gender)+' · '+safe(p.university||"")+'</span></div></div><p class="location">'+safe([p.governorate,p.faculty,p.study_year?"الفرقة "+p.study_year:""].filter(Boolean).join(" · "))+'</p><div class="roommate-match"><strong>نسبة التوافق: '+p.score+'%</strong><span class="match-track"><i style="width:'+p.score+'%"></i></span></div></article>';
+      return '<article class="card roommate-profile-card"><div class="roommate-profile-top"><div class="roommate-photo" style="display:grid;place-items:center;font-size:28px">🎓</div><div><h3>شريك سكن '+safe(gender)+'</h3><span class="owner">'+safe(p.university||"")+'</span></div></div><p class="location">'+safe([p.governorate,p.faculty,p.study_year?"الفرقة "+p.study_year:"",p.age_group?"الفئة العمرية "+p.age_group:""].filter(Boolean).join(" · "))+'</p><div class="roommate-match"><strong>نسبة التوافق: '+p.score+'%</strong><span class="match-track"><i style="width:'+p.score+'%"></i></span></div></article>';
     }).join(""):'<div class="empty">مفيش زملاء متوافقين مع بياناتك حاليًا. جرّب تاني بعد انضمام طلاب جدد.</div>';
   }
   async function syncStudentProfile(user){
