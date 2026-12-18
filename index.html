@@ -1436,6 +1436,7 @@ function openAdminDemo(){
     <div class="form-group"><label>المحافظة</label><select name="governorate"><option value="">اختر المحافظة</option><option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>الدقهلية</option><option>البحر الأحمر</option><option>البحيرة</option><option>الفيوم</option><option>الغربية</option><option>الإسماعيلية</option><option>المنوفية</option><option>المنيا</option><option>القليوبية</option><option>الوادي الجديد</option><option>السويس</option><option>أسوان</option><option>أسيوط</option><option>بني سويف</option><option>بورسعيد</option><option>دمياط</option><option>جنوب سيناء</option><option>كفر الشيخ</option><option>مطروح</option><option>الأقصر</option><option>قنا</option><option>شمال سيناء</option><option>سوهاج</option><option>الشرقية</option></select></div>
     <div class="form-group"><label>الجامعة</label><select name="university"><option value="">اختر الجامعة</option><option>كلية الطب البيطري، جامعة المنيا</option><option>جامعة المنيا الأهلية</option><option>جامعة دراية</option><option>جامعة اللوتس</option><option>جامعة الأزهر</option><option>جامعة السادات</option></select></div>
     <div class="form-group"><label>الفرقة الدراسية</label><select name="study_year"><option value="">اختر الفرقة</option><option>الأولى</option><option>الثانية</option><option>الثالثة</option><option>الرابعة</option><option>الخامسة</option><option>امتياز</option></select></div>
+    <div class="form-group"><label>الفئة العمرية</label><select name="age_group"><option value="">اختر الفئة العمرية</option><option value="18–20">18–20 سنة</option><option value="21–23">21–23 سنة</option><option value="24–26">24–26 سنة</option><option value="27+">27 سنة فأكثر</option></select></div>
     <div class="form-group"><label>الكلية</label><select name="faculty"><option value="">اختر الكلية</option><option value="كلية الطب">كلية الطب</option><option value="كلية الطب البيطري">كلية الطب البيطري</option><option value="كلية طب الأسنان">كلية طب الأسنان</option><option value="كلية الصيدلة">كلية الصيدلة</option><option value="كلية التمريض">كلية التمريض</option><option value="كلية العلاج الطبيعي">كلية العلاج الطبيعي</option><option value="كلية الهندسة">كلية الهندسة</option><option value="كلية الحاسبات والمعلومات والذكاء الاصطناعي">كلية الحاسبات والمعلومات والذكاء الاصطناعي</option><option value="كلية الألسن">كلية الألسن</option><option value="كلية الأعمال">كلية الأعمال</option><option value="كلية العلوم الإنسانية والاجتماعية">كلية العلوم الإنسانية والاجتماعية</option></select></div>
     <div class="form-group"><label>النوع</label><select name="gender_type"><option value="">اختر</option><option value="male_students">طالب</option><option value="female_students">طالبة</option></select></div>
    </div>
@@ -1511,7 +1512,7 @@ function openAdminDemo(){
     $("authToggle").textContent = mode === "signup" ? "لدي حساب بالفعل" : "إنشاء حساب جديد";
     $("authNameWrap").style.display = mode === "signup" ? "block" : "none";
     $("studentSignupFields").style.display = mode === "signup" ? "block" : "none";
-    ["governorate","university","study_year","faculty","gender_type"].forEach(name=>{const field=$("authForm").elements[name];field.required=mode==="signup";});
+    ["governorate","university","study_year","faculty","gender_type","age_group"].forEach(name=>{const field=$("authForm").elements[name];field.required=mode==="signup";});
     const pass = $("authForm").elements.password;
     pass.autocomplete = mode === "signup" ? "new-password" : "current-password";
     setAuthMessage("");
@@ -1601,7 +1602,7 @@ function openAdminDemo(){
         const { data, error } = await client.auth.signUp({
           email, password,
           options: {
-            data: {display_name:displayName,user_type:userType,governorate:userType==="student"?form.elements.governorate.value:null,university:userType==="student"?form.elements.university.value:null,study_year:userType==="student"?form.elements.study_year.value:null,faculty:userType==="student"?form.elements.faculty.value.trim():null,gender_type:userType==="student"?form.elements.gender_type.value:null},
+            data: {display_name:displayName,user_type:userType,governorate:userType==="student"?form.elements.governorate.value:null,university:userType==="student"?form.elements.university.value:null,study_year:userType==="student"?form.elements.study_year.value:null,age_group:userType==="student"?form.elements.age_group.value:null,faculty:userType==="student"?form.elements.faculty.value.trim():null,gender_type:userType==="student"?form.elements.gender_type.value:null},
             emailRedirectTo: "https://markolosser.github.io/-/"
           }
         });
@@ -1912,20 +1913,16 @@ function renderRoomBeds(h){
         const {data:profileRows,error:profileError}=await client.rpc("get_booking_student_public_profile",{p_listing_id:h.id,p_bed_id:detail.bed_id});
         if(profileError){console.warn("Booking student profile unavailable:",profileError.message);}
         const profile=Array.isArray(profileRows)?profileRows[0]:null;
-        const displayName=profile?.display_name||detail.display_name||"طالب سَكَن";
-        const avatar=profile?.avatar_path?client.storage.from("roommate-avatars").getPublicUrl(profile.avatar_path).data.publicUrl:"";
         const status=detail.booking_status==="pending"?"حجز مؤقت في انتظار موافقة الإدارة":"حجز مؤكد";
         const requested=detail.requested_at?new Date(detail.requested_at).toLocaleString("ar-EG"):"—";
         const expiry=detail.booking_status==="pending"&&detail.expires_at?'<p class="notice">ينتهي الحجز المؤقت: '+new Date(detail.expires_at).toLocaleString("ar-EG")+'</p>':"";
         const field=(label,value)=>'<div class="booking-profile-field"><small>'+label+'</small><strong>'+safe(value||"غير مضاف")+'</strong></div>';
-        const studyDetails=profile?'<div class="booking-profile-grid">'+field("الجامعة",profile.university)+field("الكلية",profile.faculty)+field("القسم",profile.department)+field("الفرقة الدراسية",profile.study_year)+field("المحافظة",profile.governorate)+'</div>': '<p class="notice">الطالب لم يُكمل بيانات ملفه الدراسي بعد.</p>';
-        const bio=profile?.bio?'<div class="booking-profile-bio">'+safe(profile.bio)+'</div>':"";
+        const studyDetails=profile?'<div class="booking-profile-grid">'+field("الجامعة",profile.university)+field("الكلية",profile.faculty)+field("الفرقة الدراسية",profile.study_year)+field("الفئة العمرية",profile.age_group)+'</div>': '<p class="notice">بيانات شريك السكن الدراسية غير متاحة حاليًا.</p>';
         $("bookingPersonContent").innerHTML=
           '<div class="details-section">'+
-            '<div class="booking-profile-head">'+(avatar?'<img class="booking-profile-avatar" src="'+safe(avatar)+'" alt="الصورة الشخصية للطالب">':'<div class="booking-profile-avatar" style="display:grid;place-items:center;font-size:30px">🎓</div>')+
-            '<div><h3>'+safe(displayName)+'</h3><small>الملف الدراسي لصاحب الحجز</small></div></div>'+
-            studyDetails+bio+
-            '<div class="booking-profile-bio"><strong>تفاصيل الحجز</strong><p>الحالة: '+status+'</p><p>الغرفة: '+safe(detail.room_name||"—")+' · السرير رقم '+safe(detail.bed_number||"—")+'</p><p>تاريخ الطلب: '+requested+'</p>'+expiry+'</div>'+
+            '<div class="booking-profile-head"><div class="booking-profile-avatar" style="display:grid;place-items:center;font-size:30px">🎓</div><div><h3>بيانات شريك السكن</h3><small>بيانات دراسية مجهولة الهوية</small></div></div>'+
+            studyDetails+
+            '<div class="booking-profile-bio"><strong>تفاصيل السرير</strong><p>الحالة: '+status+'</p><p>الغرفة: '+safe(detail.room_name||"—")+' · السرير رقم '+safe(detail.bed_number||"—")+'</p><p>تاريخ الطلب: '+requested+'</p>'+expiry+'</div>'+
           '</div>';
       });
     });
@@ -1970,19 +1967,19 @@ function renderRoomBeds(h){
   }
   async function syncStudentProfile(user){
     const meta=user?.user_metadata||{};
-    if(meta.user_type!=="student"||!meta.university||!meta.faculty||!meta.study_year||!meta.governorate||!meta.gender_type)return;
-    const base={user_id:user.id,display_name:meta.display_name||"طالب سَكَن",university:meta.university,faculty:meta.faculty,study_year:meta.study_year,governorate:meta.governorate,gender_type:meta.gender_type,updated_at:new Date().toISOString()};
+    if(meta.user_type!=="student"||!meta.university||!meta.faculty||!meta.study_year||!meta.governorate||!meta.gender_type||!meta.age_group)return;
+    const base={user_id:user.id,display_name:meta.display_name||"طالب سَكَن",university:meta.university,faculty:meta.faculty,study_year:meta.study_year,age_group:meta.age_group,governorate:meta.governorate,gender_type:meta.gender_type,updated_at:new Date().toISOString()};
     const {data:existing,error:readError}=await client.from("roommate_profiles").select("user_id,is_paused").eq("user_id",user.id).maybeSingle();
     if(readError){console.warn("Student profile lookup failed:",readError.message);return;}
     const result=existing?await client.from("roommate_profiles").update(base).eq("user_id",user.id):await client.from("roommate_profiles").insert({...base,is_active:true,is_paused:false});
     if(result.error)console.warn("Student profile sync failed:",result.error.message);
   }
   async function loadRoommates(){
-    const {data,error}=await client.from("roommate_profiles_public").select("user_id,university,governorate,faculty,study_year,gender_type,display_name,avatar_path,updated_at").order("updated_at",{ascending:false}).limit(200);
+    const {data,error}=await client.from("roommate_profiles_discovery").select("user_id,university,governorate,faculty,study_year,age_group,gender_type,updated_at").order("updated_at",{ascending:false}).limit(200);
     if(error){console.warn(error.message);$("roommateList").innerHTML='<div class="empty">تعذر تحميل ملفات الطلاب.</div>';return;}
     roommateProfiles=data||[];
     myRoommateProfile=roommateProfiles.find(p=>p.user_id===currentUser?.id)||null;
-    if(currentUser&&!myRoommateProfile){const m=currentUser.user_metadata||{};myRoommateProfile={user_id:currentUser.id,university:m.university,governorate:m.governorate,faculty:m.faculty,study_year:m.study_year,gender_type:m.gender_type};}
+    if(currentUser&&!myRoommateProfile){const m=currentUser.user_metadata||{};myRoommateProfile={user_id:currentUser.id,university:m.university,governorate:m.governorate,faculty:m.faculty,study_year:m.study_year,age_group:m.age_group,gender_type:m.gender_type};}
     renderRoommates();
     const pause=$("roommatePauseBtn");
     if(pause&&currentUser){
