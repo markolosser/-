@@ -27,7 +27,7 @@ jobs:
           import re
           from pathlib import Path
           index = 0
-          for html_file in ("index.html", "admin-preview.html"):
+          for html_file in ("index.html", "admin-new.html"):
               source = Path(html_file).read_text(encoding="utf-8")
               for match in re.finditer(r"<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>", source, re.I):
                   script = match.group(1)
