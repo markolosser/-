@@ -159,7 +159,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
   activateAdminTab("#listings",false);
  }
 
- let isPasswordRecovery=new URLSearchParams(window.location.hash.slice(1)).get("type")==="recovery";
+ let isPasswordRecovery=new URLSearchParams(window.location.hash.slice(1)).get("type")==="recovery" || new URLSearchParams(window.location.search).get("flow")==="recovery";
  let activeUser=null,listingsCache=[],editingDistribution=null,editingListingId=null;
  let draftRooms=[];
  const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -167,12 +167,14 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
  const statusLabel=s=>({pending:"قيد المراجعة",published:"منشور",rejected:"مرفوض",archived:"مؤرشف"}[s]||s);const availabilityLabel=s=>({available:"متاح",negotiating:"تم التفاوض",rented:"تم البيع / التأجير",full:"مكتمل العدد",paused:"موقوف مؤقتًا"}[s]||"متاح");
  function message(text,error=false){$("loginMessage").textContent=text;$("loginMessage").style.color=error?"#ff9b9b":"var(--muted)"}
  function show(section){["loginSection","deniedSection","dashboardSection"].forEach(id=>$(id).classList.toggle("hidden",id!==section));$("logoutBtn").classList.toggle("hidden",section==="loginSection");}
+ function showRecoveryScreen(){isPasswordRecovery=true;$("recoveryPasswordBox").classList.remove("hidden");$("recoveryRequestBox").classList.add("hidden");show("loginSection");message("اكتب كلمة المرور الجديدة ثم احفظها.");}
+ if(isPasswordRecovery)showRecoveryScreen();
  async function signOut(){await client.auth.signOut();activeUser=null;show("loginSection");$("adminIdentity").textContent=""}
  $("logoutBtn").addEventListener("click",signOut);$("deniedLogout").addEventListener("click",signOut);
  $("forgotPasswordLink").addEventListener("click",e=>{e.preventDefault();$("recoveryRequestBox").classList.toggle("hidden");$("recoveryPasswordBox").classList.add("hidden");});
  $("recoveryRequestForm").addEventListener("submit",async e=>{
   e.preventDefault();const form=e.currentTarget;const btn=$("recoveryRequestSubmit");btn.disabled=true;message("جارٍ إرسال رابط الاستعادة...");
-  const email=form.elements.email.value.trim();const redirectTo=window.location.origin+window.location.pathname;
+  const email=form.elements.email.value.trim();const redirectTo=window.location.origin+window.location.pathname+"?flow=recovery";
   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo});
   if(error)message("تعذر إرسال الرابط: "+error.message,true);else message("تم إرسال رابط الاستعادة إن كان البريد مسجلًا. افتح الرسالة.");
   btn.disabled=false;
@@ -493,13 +495,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
  $("refreshBtn").addEventListener("click",loadDashboard);
  client.auth.onAuthStateChange((event)=>{
   if(event==="PASSWORD_RECOVERY"){
-   isPasswordRecovery=true;
-   $("recoveryPasswordBox").classList.remove("hidden");
-   $("recoveryRequestBox").classList.add("hidden");
-   $("loginSection").classList.remove("hidden");
-   $("dashboardSection").classList.add("hidden");
-   $("deniedSection").classList.add("hidden");
-   message("الرابط صحيح. اكتب كلمة المرور الجديدة.");
+   showRecoveryScreen();
    return;
   }
   if(isPasswordRecovery)return;
