@@ -78,7 +78,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
 <form id="adminListingForm">
 <div class="grid" style="grid-template-columns:repeat(2,1fr);margin:10px 0">
 <div><label>المنطقة</label><input name="location" list="minyaLocationSuggestions" required maxlength="220" placeholder="اكتب المنطقة أو اختر اقتراحًا"><datalist id="minyaLocationSuggestions"><option value="ابني بيتك 1"><option value="ابني بيتك 2"><option value="عمارات الطيران"><option value="الحي الرابع"><option value="الحي السادس"><option value="الحي السابع"></div>
-<div><label>تفاصيل العنوان</label><input name="address_details" maxlength="300" placeholder="الشارع / علامة مميزة"></div>
+
 <div><label>السعر الشهري بالجنيه</label><input name="price" type="number" min="1" required></div>
 <input type="hidden" name="type" value="apartment">
 <div><label>عدد الغرف</label><input name="rooms" type="number" min="1" value="1"></div><div><label>إجمالي الأماكن</label><input name="spots_total" type="number" min="0"></div><div><label>الأماكن المتبقية</label><input name="spots_available" type="number" min="0"></div>
@@ -329,7 +329,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
   const x=listingsCache.find(item=>item.id===id);if(!x)return;
   const f=$("adminListingForm");editingListingId=id;
   try{draftRooms=await loadListingInventory(id);}catch(error){alert("تعذر تحميل غرف السكن: "+error.message);draftRooms=[];}renderDraftRooms();
-  f.elements.location.value=x.location||"";f.elements.address_details.value=x.address_details||"";
+  f.elements.location.value=x.location||"";
   f.elements.price.value=x.monthly_price??"";f.elements.type.value=x.listing_type||"apartment";f.elements.rooms.value=x.rooms??1;
   f.elements.spots_total.value=x.spots_total??"";f.elements.spots_available.value=x.spots_available??"";
   f.elements.gender_type.value=x.gender_type||"";f.elements.floor.value=x.floor||"";f.elements.utilities_included.value=String(!!x.utilities_included);
@@ -361,7 +361,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
    }
    const totalRaw=form.elements.spots_total.value.trim(),availableRaw=form.elements.spots_available.value.trim(),total=totalRaw===""?null:Number(totalRaw),available=availableRaw===""?null:Number(availableRaw);if(total!==null&&(!Number.isInteger(total)||total<0)||available!==null&&(!Number.isInteger(available)||available<0||(total!==null&&available>total)))throw new Error("راجع إجمالي الأماكن والأماكن المتبقية.");
    const existing=editingListingId?listingsCache.find(x=>x.id===editingListingId):null;
-   const row={owner_id:existing?.owner_id||activeUser.id,title:"سكن في "+form.elements.location.value.trim(),location:form.elements.location.value.trim(),address_details:form.elements.address_details.value.trim(),monthly_price:Number(form.elements.price.value),listing_type:form.elements.type.value,rooms:Number(form.elements.rooms.value)||1,gender_type:form.elements.gender_type.value,spots_total:total,spots_available:available,availability_status:existing?.availability_status||(available===0?"full":"available"),floor:form.elements.floor.value.trim(),utilities_included:form.elements.utilities_included.value==="true",available_from:form.elements.available_from.value||null,amenities:[],description:form.elements.description.value.trim(),status:existing?.status||"published"};
+   const row={owner_id:existing?.owner_id||activeUser.id,title:"سكن في "+form.elements.location.value.trim(),location:form.elements.location.value.trim(),address_details:existing?.address_details||"",monthly_price:Number(form.elements.price.value),listing_type:form.elements.type.value,rooms:Number(form.elements.rooms.value)||1,gender_type:form.elements.gender_type.value,spots_total:total,spots_available:available,availability_status:existing?.availability_status||(available===0?"full":"available"),floor:form.elements.floor.value.trim(),utilities_included:form.elements.utilities_included.value==="true",available_from:form.elements.available_from.value||null,amenities:[],description:form.elements.description.value.trim(),status:existing?.status||"published"};
    let listingId=editingListingId;
    if(existing){const {error:updateError}=await client.from("listings").update(row).eq("id",listingId);if(updateError)throw updateError;}
    else{const {data:created,error}=await client.from("listings").insert(row).select("id").single();if(error)throw error;listingId=created.id;}
