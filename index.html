@@ -1473,7 +1473,7 @@ function openAdminDemo(){
 
   const $ = (id) => document.getElementById(id);
   let mainCaptchaToken=null,mainCaptchaWidgetId=null;
-  window.sakanEnsureMainCaptcha=()=>{if(!window.turnstile)return false;if(mainCaptchaWidgetId===null)mainCaptchaWidgetId=window.turnstile.render("#sakanMainCaptcha",{sitekey:"0x4AAAAAAG_IbZ-ppT7b822t",callback:token=>{mainCaptchaToken=token;setAuthMessage("");},"expired-callback":()=>{mainCaptchaToken=null;},"error-callback":()=>{mainCaptchaToken=null;setAuthMessage("تعذر تحميل اختبار الحماية. حدّث الصفحة وحاول مرة أخرى.",true);}});return true};
+  window.sakanEnsureMainCaptcha=()=>{if(!window.turnstile)return false;if(mainCaptchaWidgetId===null)mainCaptchaWidgetId=window.turnstile.render("#sakanMainCaptcha",{sitekey:"0x4AAAAAAG_IbZ-ppT7b822t",appearance:"interaction-only",retry:"auto","refresh-expired":"auto",callback:token=>{mainCaptchaToken=token;setAuthMessage("");},"expired-callback":()=>{mainCaptchaToken=null;},"error-callback":()=>{mainCaptchaToken=null;setAuthMessage("تعذر تحميل اختبار الحماية. حدّث الصفحة وحاول مرة أخرى.",true);}});return true};
   function resetMainCaptcha(){mainCaptchaToken=null;if(window.turnstile&&mainCaptchaWidgetId!==null)window.turnstile.reset(mainCaptchaWidgetId)}
   const safe = (value) => window.escapeHTML ? window.escapeHTML(value) : String(value ?? "");
   const typeArabic = (type) => ({ apartment: "شقة", room: "غرفة", bed: "سرير" }[type] || type);
