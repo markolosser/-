@@ -174,7 +174,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
  $("forgotPasswordLink").addEventListener("click",e=>{e.preventDefault();$("recoveryRequestBox").classList.toggle("hidden");$("recoveryPasswordBox").classList.add("hidden");});
  $("recoveryRequestForm").addEventListener("submit",async e=>{
   e.preventDefault();const form=e.currentTarget;const btn=$("recoveryRequestSubmit");btn.disabled=true;message("جارٍ إرسال رابط الاستعادة...");
-  const email=form.elements.email.value.trim();const redirectTo=window.location.origin+window.location.pathname+"?flow=recovery";
+  const email=form.elements.email.value.trim();const redirectTo="https://sakan.top"+window.location.pathname+"?flow=recovery";
   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo});
   if(error)message("تعذر إرسال الرابط: "+error.message,true);else message("تم إرسال رابط الاستعادة إن كان البريد مسجلًا. افتح الرسالة.");
   btn.disabled=false;
