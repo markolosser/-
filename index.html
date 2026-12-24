@@ -141,7 +141,7 @@ section{padding:65px 0}
   display:flex;align-items:center;justify-content:center;
   font-size:65px;overflow:hidden;
 }
-.house-img img{width:100%;height:100%;object-fit:cover}
+.house-img img{width:100%;height:100%;object-fit:contain;background:#071326;padding:5px}
 .house-img .price{
   position:absolute;bottom:12px;right:12px;
   background:var(--gold);color:#15223a;
@@ -228,8 +228,8 @@ footer{
 .details-modal-content .modal-header h2{font-size:17px}
 .details-inner{padding:22px}
 .details-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:22px}
-.details-gallery img,.details-gallery video{width:100%;height:250px;object-fit:cover;background:#071326;border:1px solid var(--border);border-radius:14px}
-.details-gallery img:first-child{grid-column:1/-1;height:360px}
+.details-gallery img,.details-gallery video{width:100%;height:280px;object-fit:contain;background:#071326;border:1px solid var(--border);border-radius:14px}
+.details-gallery img:first-child{grid-column:1/-1;height:420px;object-fit:contain}
 .details-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .details-heading h2{font-size:clamp(22px,4vw,30px);line-height:1.4}
 .details-price{background:linear-gradient(135deg,#f5d887,#eab94d);color:#14233a;border-radius:15px;padding:10px 16px;font-weight:900;white-space:nowrap;box-shadow:0 8px 24px #eab94d22}
@@ -1882,7 +1882,7 @@ function renderRoomBeds(h){
     $("detailsContent").innerHTML =
       '<div class="details-inner">' +
         '<div class="details-gallery">' + (gallery || '<p class="notice">لا توجد صور أو فيديوهات مضافة لهذا السكن.</p>') + '</div>' +
-        '<div class="details-heading"><div><h2>' + safe(h.title) + '</h2>' + (genderLabel?'<span class="listing-gender-badge details-gender-badge ' + (h.gender_type==="male_students"?"male":"female") + '">' + genderLabel + '</span>':'') + '<p class="details-location">📍 ' + safe(h.location) + (h.address_details ? ' — ' + safe(h.address_details) : '') + '</p></div>' +
+        '<div class="details-heading"><div><h2>' + safe(h.title) + '</h2>' + (genderLabel?'<span class="listing-gender-badge details-gender-badge ' + (h.gender_type==="male_students"?"male":"female") + '">' + genderLabel + '</span>':'') + '<p class="details-location">📍 ' + safe(h.location) + '</p></div>' +
         '<div class="details-price">' + h.price.toLocaleString("ar-EG") + ' جنيه <small>/ شهريًا</small></div></div>' +
         '<div class="details-specs">' +
           '<div class="details-spec"><strong>الغرف</strong><span>🚪 ' + h.rooms + '</span></div>' +
