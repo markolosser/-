@@ -159,6 +159,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
   activateAdminTab("#listings",false);
  }
 
+ let isPasswordRecovery=new URLSearchParams(window.location.hash.slice(1)).get("type")==="recovery";
  let activeUser=null,listingsCache=[],editingDistribution=null,editingListingId=null;
  let draftRooms=[];
  const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -182,12 +183,10 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
   const btn=form.querySelector("button");btn.disabled=true;message("جارٍ حفظ كلمة المرور...");
   const {error}=await client.auth.updateUser({password});
   if(error)message("تعذر تغيير كلمة المرور: "+error.message,true);
-  else {message("تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن.");$("recoveryPasswordBox").classList.add("hidden");await client.auth.signOut();}
+  else {message("تم تغيير كلمة المرور بنجاح. سجّل الدخول بكلمة المرور الجديدة.");$("recoveryPasswordBox").classList.add("hidden");isPasswordRecovery=false;await client.auth.signOut();show("loginSection");}
   btn.disabled=false;
  });
- client.auth.onAuthStateChange((event)=>{
-  if(event==="PASSWORD_RECOVERY"){$("recoveryPasswordBox").classList.remove("hidden");$("recoveryRequestBox").classList.add("hidden");message("الرابط صحيح. اكتب كلمة المرور الجديدة.");}
- });
+
  if(location.hash.includes("error="))message("رابط الاستعادة غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.",true);
  $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget;$("loginSubmit").disabled=true;message("جارٍ تسجيل الدخول...");
   const {error}=await client.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.password.value});
@@ -492,8 +491,21 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
  }
  $("smartRefresh").addEventListener("click",loadDashboard);
  $("refreshBtn").addEventListener("click",loadDashboard);
- client.auth.onAuthStateChange(()=>setTimeout(checkSession,0));
- checkSession();
+ client.auth.onAuthStateChange((event)=>{
+  if(event==="PASSWORD_RECOVERY"){
+   isPasswordRecovery=true;
+   $("recoveryPasswordBox").classList.remove("hidden");
+   $("recoveryRequestBox").classList.add("hidden");
+   $("loginSection").classList.remove("hidden");
+   $("dashboardSection").classList.add("hidden");
+   $("deniedSection").classList.add("hidden");
+   message("الرابط صحيح. اكتب كلمة المرور الجديدة.");
+   return;
+  }
+  if(isPasswordRecovery)return;
+  if(["INITIAL_SESSION","SIGNED_IN","TOKEN_REFRESHED","USER_UPDATED"].includes(event))setTimeout(checkSession,0);
+ });
+ if(!isPasswordRecovery)checkSession();
 })();
 </script>
 </body></html>
