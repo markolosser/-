@@ -1718,7 +1718,6 @@ function openAdminDemo(){
     bedRows.forEach(bed => roomsById.get(bed.room_id)?.listing_beds.push(bed));
 
     const query = ($("search")?.value || "").trim().toLocaleLowerCase("ar");
-    const type = $("type")?.value || "";
     const gender = $("genderFilter")?.value || "";
     const maxPrice = getSelectedMaxPrice();
     const priceSort = $("priceSort")?.value || "";
@@ -1771,13 +1770,8 @@ function openAdminDemo(){
       };
     }).filter(h => {
       const searchText = [h.title,h.location,h.address_details].join(" ").toLocaleLowerCase("ar");
-      const matchesType = !type ||
-        (type === "سرير" && h.has_vacancy) ||
-        (type === "غرفة" && h.has_vacant_room) ||
-        (type === "شقة" && h.type === "شقة" && h.whole_apartment_free);
       const normalizedGender = String(h.gender_type || "").trim().toLowerCase();
       return (!query || searchText.includes(query)) &&
-        matchesType &&
         (!gender || normalizedGender === gender.toLowerCase()) &&
         (!maxPrice || h.price <= maxPrice) &&
         h.has_vacancy &&
@@ -1888,7 +1882,7 @@ function renderRoomBeds(h){
     $("detailsContent").innerHTML =
       '<div class="details-inner">' +
         '<div class="details-gallery">' + (gallery || '<p class="notice">لا توجد صور أو فيديوهات مضافة لهذا السكن.</p>') + '</div>' +
-        '<div class="details-heading"><div><h2>' + safe(h.type) + '</h2>' + (genderLabel?'<span class="listing-gender-badge details-gender-badge ' + (h.gender_type==="male_students"?"male":"female") + '">' + genderLabel + '</span>':'') + '<p class="details-location">📍 ' + safe(h.location) + (h.address_details ? ' — ' + safe(h.address_details) : '') + '</p></div>' +
+        '<div class="details-heading"><div><h2>' + safe(h.title) + '</h2>' + (genderLabel?'<span class="listing-gender-badge details-gender-badge ' + (h.gender_type==="male_students"?"male":"female") + '">' + genderLabel + '</span>':'') + '<p class="details-location">📍 ' + safe(h.location) + (h.address_details ? ' — ' + safe(h.address_details) : '') + '</p></div>' +
         '<div class="details-price">' + h.price.toLocaleString("ar-EG") + ' جنيه <small>/ شهريًا</small></div></div>' +
         '<div class="details-specs">' +
           '<div class="details-spec"><strong>الغرف</strong><span>🚪 ' + h.rooms + '</span></div>' +
