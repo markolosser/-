@@ -1125,16 +1125,7 @@ mask-image:linear-gradient(135deg,transparent 5%,#000 45%,#000 100%)}
  <div class="search-box">
   <div class="field">
    <label>ابحث عن المنطقة</label>
-   <input id="search" placeholder="مثلاً: المنيا، الجامعة..." oninput="renderHouses()">
-  </div>
-  <div class="field">
-   <label>نوع السكن</label>
-   <select id="type" onchange="renderHouses()">
-    <option value="">كل الأنواع</option>
-    <option value="شقة">شقة</option>
-    <option value="غرفة">غرفة</option>
-    <option value="سرير">سرير</option>
-   </select>
+   <input id="search" list="minyaStudentLocationSuggestions" placeholder="مثلاً: الحي الأول - المنيا الجديدة..." oninput="renderHouses()"><datalist id="minyaStudentLocationSuggestions"><option value="المنيا الجديدة"><option value="الحي الأول - المنيا الجديدة"><option value="الحي الثاني - المنيا الجديدة"><option value="الحي الثالث - المنيا الجديدة"><option value="الحي الرابع - المنيا الجديدة"><option value="الحي الخامس - المنيا الجديدة"><option value="حي الزهور - المنيا الجديدة"><option value="الحي الفندقي - المنيا الجديدة"><option value="حي النوادي - المنيا الجديدة"><option value="التعاونيات الجديدة - الحي الرابع"><option value="عبير سيتي - المنيا الجديدة"><option value="عبير باراديس - المنيا الجديدة"><option value="دار مصر - المنيا الجديدة"><option value="جولدن جيت - المنيا الجديدة"></datalist>
   </div>
   <div class="field">
    <label for="genderFilter">نوع الطلاب</label>
@@ -1297,11 +1288,9 @@ function handlePricePreset(){const select=document.getElementById("maxPrice"),cu
 
 function renderHouses(){
  const query=document.getElementById("search").value.trim().toLowerCase();
- const type=document.getElementById("type").value;
  const max=getSelectedMaxPrice();
  const filtered=houses.filter(h=>
   (h.title+" "+h.location).toLowerCase().includes(query) &&
-  (!type || h.type===type) &&
   (!max || Number(h.price)<=max)
  );
  const list=document.getElementById("houseList");
@@ -1321,7 +1310,6 @@ function renderHouses(){
     <h3>${escapeHTML(h.title)}</h3>
     <div class="location">📍 ${escapeHTML(h.location)}</div>
     <div class="features">
-     <span>🏠 ${escapeHTML(h.type)}</span>
      <span>🚪 ${h.rooms} غرف</span>
     </div>
     <div class="card-footer">
@@ -1903,7 +1891,6 @@ function renderRoomBeds(h){
         '<div class="details-heading"><div><h2>' + safe(h.type) + '</h2>' + (genderLabel?'<span class="listing-gender-badge details-gender-badge ' + (h.gender_type==="male_students"?"male":"female") + '">' + genderLabel + '</span>':'') + '<p class="details-location">📍 ' + safe(h.location) + (h.address_details ? ' — ' + safe(h.address_details) : '') + '</p></div>' +
         '<div class="details-price">' + h.price.toLocaleString("ar-EG") + ' جنيه <small>/ شهريًا</small></div></div>' +
         '<div class="details-specs">' +
-          '<div class="details-spec"><strong>نوع السكن</strong><span>🏠 ' + safe(h.type) + '</span></div>' +
           '<div class="details-spec"><strong>الغرف</strong><span>🚪 ' + h.rooms + '</span></div>' +
           '<div class="details-spec"><strong>الدور</strong><span>🏢 ' + safe(h.floor || "غير محدد") + '</span></div>' +
           '<div class="details-spec"><strong>المرافق</strong><span>' + (h.utilities_included ? '⚡ ضمن السعر' : 'غير مشمولة') + '</span></div>' +
@@ -1911,8 +1898,7 @@ function renderRoomBeds(h){
         '</div>' +
         renderRoomBeds(h) +
         (h.available_from ? '<div class="details-section"><h3>موعد الإتاحة</h3><p>' + safe(h.available_from) + '</p></div>' : '') +
-        '<div class="details-section"><h3>مميزات السكن</h3>' + amenities + '</div>' +
-        '<div class="details-section"><h3>وصف السكن</h3><p>' + safe(h.description || "لا يوجد وصف إضافي.") + '</p></div>' +
+        '<div class="details-section"><h3>تفاصيل السكن ومميزاته</h3>' + amenities + '<p>' + safe(h.description || "لا توجد تفاصيل إضافية.") + '</p></div>' +
         '<div class="contact-panel">' + (isClosed?'<strong>هذا السكن غير متاح حاليًا. يمكنك استعراض الإعلانات الأخرى.</strong>':'<strong>عجبك السكن؟ خلّينا نساعدك تتواصل وتعرف التفاصيل.</strong><div class="contact-actions"><a class="btn call-action" href="tel:+201203029724">☎ اتصال مباشر</a><a class="btn whatsapp-action" href="' + whatsappUrl + '" target="_blank" rel="noopener noreferrer">واتساب · تفاوض الآن</a></div><p class="notice">للتواصل: ' + SAKAN_CONTACT_DISPLAY + '</p>') + '</div>' +
       '</div>';
     $("detailsContent").querySelectorAll("[data-booking-person]").forEach(button=>{
