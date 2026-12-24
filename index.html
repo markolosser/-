@@ -1354,7 +1354,7 @@ function showDetails(id){
  openModal("detailsModal");
 }
 
-function openModal(id){document.getElementById(id).classList.add("show")}
+function openModal(id){document.getElementById(id).classList.add("show");if(id==="authModal")window.sakanEnsureMainCaptcha?.()}
 function closeModal(id){document.getElementById(id).classList.remove("show")}
 function backdropClose(e,id){if(e.target.id===id)closeModal(id)}
 
@@ -1439,6 +1439,7 @@ function openAdminDemo(){
     <div class="form-group"><label>الكلية</label><select name="faculty"><option value="">اختر الكلية</option><option value="كلية الطب">كلية الطب</option><option value="كلية الطب البيطري">كلية الطب البيطري</option><option value="كلية طب الأسنان">كلية طب الأسنان</option><option value="كلية الصيدلة">كلية الصيدلة</option><option value="كلية التمريض">كلية التمريض</option><option value="كلية العلاج الطبيعي">كلية العلاج الطبيعي</option><option value="كلية الهندسة">كلية الهندسة</option><option value="كلية الحاسبات والمعلومات والذكاء الاصطناعي">كلية الحاسبات والمعلومات والذكاء الاصطناعي</option><option value="كلية الألسن">كلية الألسن</option><option value="كلية الأعمال">كلية الأعمال</option><option value="كلية العلوم الإنسانية والاجتماعية">كلية العلوم الإنسانية والاجتماعية</option></select></div>
     <div class="form-group"><label>النوع</label><select name="gender_type"><option value="">اختر</option><option value="male_students">طالب</option><option value="female_students">طالبة</option></select></div>
    </div>
+   <div id="sakanMainCaptcha" style="display:flex;justify-content:center;margin:12px 0"></div>
    <button class="btn" type="submit" id="authSubmit" style="width:100%">دخول</button>
   </form>
   <p class="notice" id="authMessage" aria-live="polite"></p>
@@ -1449,6 +1450,8 @@ function openAdminDemo(){
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./sakan-config.js"></script>
+<script>window.sakanTurnstileLoaded=()=>window.sakanEnsureMainCaptcha?.();</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer onload="window.sakanTurnstileLoaded&&window.sakanTurnstileLoaded()"></script>
 <script>
 (() => {
   if (!window.supabase || !window.SAKAN_SUPABASE_URL || !window.SAKAN_SUPABASE_PUBLISHABLE_KEY) {
@@ -1469,6 +1472,9 @@ function openAdminDemo(){
   let lastEmailResendAt = 0;
 
   const $ = (id) => document.getElementById(id);
+  let mainCaptchaToken=null,mainCaptchaWidgetId=null;
+  window.sakanEnsureMainCaptcha=()=>{if(!window.turnstile)return false;if(mainCaptchaWidgetId===null)mainCaptchaWidgetId=window.turnstile.render("#sakanMainCaptcha",{sitekey:"0x4AAAAAAG_IbZ-ppT7b822t",callback:token=>{mainCaptchaToken=token;setAuthMessage("");},"expired-callback":()=>{mainCaptchaToken=null;},"error-callback":()=>{mainCaptchaToken=null;setAuthMessage("تعذر تحميل اختبار الحماية. حدّث الصفحة وحاول مرة أخرى.",true);}});return true};
+  function resetMainCaptcha(){mainCaptchaToken=null;if(window.turnstile&&mainCaptchaWidgetId!==null)window.turnstile.reset(mainCaptchaWidgetId)}
   const safe = (value) => window.escapeHTML ? window.escapeHTML(value) : String(value ?? "");
   const typeArabic = (type) => ({ apartment: "شقة", room: "غرفة", bed: "سرير" }[type] || type);
   const typeEnglish = (type) => ({ "شقة":"apartment", "غرفة":"room", "سرير":"bed" }[type] || "apartment");
@@ -1593,6 +1599,8 @@ function openAdminDemo(){
     submit.disabled = true;
     setAuthMessage("جارٍ الاتصال...");
     try {
+      if(!window.sakanEnsureMainCaptcha()||!mainCaptchaToken)throw new Error("أكمل اختبار الحماية أولًا قبل المتابعة.");
+      const captchaToken=mainCaptchaToken;
       if (authMode === "signup") {
         const displayName = form.elements.display_name.value.trim();
         if (displayName.length < 2) throw new Error("اكتب اسمًا صحيحًا.");
@@ -1602,7 +1610,7 @@ function openAdminDemo(){
           email, password,
           options: {
             data: {display_name:displayName,user_type:userType,governorate:userType==="student"?form.elements.governorate.value:null,university:userType==="student"?form.elements.university.value:null,study_year:userType==="student"?form.elements.study_year.value:null,faculty:userType==="student"?form.elements.faculty.value.trim():null,gender_type:userType==="student"?form.elements.gender_type.value:null},
-            emailRedirectTo: "https://sakan.top/"
+            emailRedirectTo: "https://sakan.top/", captchaToken
           }
         });
         if (error) throw error;
@@ -1615,7 +1623,7 @@ function openAdminDemo(){
           setAuthMessage("تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيده ثم سجّل الدخول.");
         }
       } else {
-        const { error } = await client.auth.signInWithPassword({ email, password });
+        const { error } = await client.auth.signInWithPassword({ email, password, options: { captchaToken } });
         if (error) {
           if (error.message && error.message.toLowerCase().includes("email not confirmed")) {
             $("authResendBtn").style.display = "inline-flex";
@@ -1630,6 +1638,7 @@ function openAdminDemo(){
       const detail = String(error.message || "");
       setAuthMessage(/rate limit|too many requests|429/i.test(detail) ? "Supabase أوقف إرسال رسائل التأكيد مؤقتًا بسبب حد الإرسال. التسجيل لن يكتمل برسالة جديدة حتى يتوفر SMTP مخصص أو تنتهي مهلة الحد." : (detail || "حدث خطأ غير متوقع."), true);
     } finally {
+      resetMainCaptcha();
       submit.disabled = false;
     }
   });
