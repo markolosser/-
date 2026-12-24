@@ -97,20 +97,11 @@ header{
 .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
 
 .search-section{margin-top:-35px;position:relative;z-index:2}
-.audience-picker{background:linear-gradient(135deg,#102442,#142e50);border:1px solid var(--border);border-radius:17px;padding:17px 20px;margin-bottom:14px;box-shadow:0 12px 30px #0003;text-align:center}
-.audience-title{display:block;font-weight:900;font-size:17px;margin-bottom:11px;color:var(--white)}
-.audience-options{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
-.audience-option{min-width:112px;padding:9px 22px;border-radius:11px;border:1px solid #83b8e866;background:#091a32;color:#dcecff;font-weight:800;transition:.2s}
-.audience-option:hover:not(:disabled){border-color:var(--gold);transform:translateY(-1px)}
-.audience-option.is-active{background:var(--gold);border-color:var(--gold);color:#17223a;box-shadow:0 5px 18px #f3c96922}
-.audience-option:disabled{opacity:1;cursor:not-allowed}
-.audience-note{font-size:12px;color:var(--muted);margin-top:9px}
-@media(max-width:580px){.audience-picker{padding:14px 10px}.audience-option{flex:1;min-width:0;padding:9px 8px}}
 .search-box{
   background:var(--panel);padding:20px;
   border:1px solid var(--border);
   border-radius:18px;display:grid;
-  grid-template-columns:2fr repeat(2,minmax(0,1fr)) auto;
+  grid-template-columns:2fr repeat(4,minmax(0,1fr)) auto;
   gap:12px;box-shadow:0 15px 35px #0004;
 }
 
@@ -1131,19 +1122,18 @@ mask-image:linear-gradient(135deg,transparent 5%,#000 45%,#000 100%)}
 </section>
 
 <div class="container search-section">
- <div class="audience-picker" id="audiencePicker" aria-label="اختار نوع السكن">
-  <span class="audience-title">بتدور على سكن لمين؟</span>
-  <div class="audience-options">
-   <button type="button" class="audience-option" data-audience="male_students" aria-pressed="false">طلاب</button>
-   <button type="button" class="audience-option" data-audience="female_students" aria-pressed="false">طالبات</button>
-   <button type="button" class="audience-option is-active" data-audience="" aria-pressed="true">الكل</button>
-  </div>
-  <p class="audience-note" id="audienceNote">اختار الفئة علشان نعرض لك السكن المناسب.</p>
- </div>
  <div class="search-box">
   <div class="field">
    <label>ابحث عن المنطقة</label>
    <input id="search" list="minyaStudentLocationSuggestions" placeholder="مثلاً: الحي الأول - المنيا الجديدة..." oninput="renderHouses()"><datalist id="minyaStudentLocationSuggestions"><option value="ابني بيتك 1"><option value="ابني بيتك 2"><option value="عمارات الطيران"><option value="الحي الرابع"><option value="الحي السادس"><option value="الحي السابع">
+  </div>
+  <div class="field">
+   <label for="genderFilter">نوع الطلاب</label>
+   <select id="genderFilter" onchange="renderHouses()">
+    <option value="">كل الفئات</option>
+    <option value="male_students">سكن طلاب</option>
+    <option value="female_students">سكن طالبات</option>
+   </select>
   </div>
   <div class="field price-filter-field">
    <label for="maxPrice">أقصى سعر شهري</label>
@@ -1468,32 +1458,8 @@ function openAdminDemo(){
   let loadedHouses = [];
   let requestSequence = 0;
   let lastEmailResendAt = 0;
-  let publicHousingFilter = "";
 
   const $ = (id) => document.getElementById(id);
-  function syncAudiencePicker(){
-    const buttons=[...document.querySelectorAll(".audience-option")];
-    const note=$("audienceNote");
-    const accountGender=currentUser?.user_metadata?.gender_type;
-    const locked=!!currentUser;
-    const selected=locked?(["male_students","female_students"].includes(accountGender)?accountGender:"__unavailable__"):publicHousingFilter;
-    buttons.forEach(button=>{
-      const active=button.dataset.audience===selected;
-      button.classList.toggle("is-active",active);
-      button.setAttribute("aria-pressed",String(active));
-      button.disabled=locked;
-    });
-    if(note) note.textContent=locked
-      ? (selected==="male_students"?"أنت مسجل كطالب؛ هتظهر لك مساكن الطلاب فقط.":selected==="female_students"?"أنتِ مسجلة كطالبة؛ هتظهر لك مساكن الطالبات فقط.":"نوع الحساب غير محدد؛ مش هنعرض مساكن لحد ما بيانات النوع تتراجع.")
-      : "اختار الفئة علشان نعرض لك السكن المناسب.";
-  }
-  document.querySelectorAll(".audience-option").forEach(button=>button.addEventListener("click",()=>{
-    if(currentUser)return;
-    publicHousingFilter=button.dataset.audience||"";
-    syncAudiencePicker();
-    loadHouses();
-  }));
-  syncAudiencePicker();
   let mainCaptchaToken=null,mainCaptchaWidgetId=null;
   window.sakanEnsureMainCaptcha=()=>{if(!window.turnstile)return false;if(mainCaptchaWidgetId===null)mainCaptchaWidgetId=window.turnstile.render("#sakanMainCaptcha",{sitekey:"0x4AAAAAAG_IbZ-ppT7b822t",appearance:"interaction-only",retry:"auto","refresh-expired":"auto",callback:token=>{mainCaptchaToken=token;setAuthMessage("");},"expired-callback":()=>{mainCaptchaToken=null;},"error-callback":()=>{mainCaptchaToken=null;setAuthMessage("تعذر تحميل اختبار الحماية. حدّث الصفحة وحاول مرة أخرى.",true);}});return true};
   function resetMainCaptcha(){mainCaptchaToken=null;if(window.turnstile&&mainCaptchaWidgetId!==null)window.turnstile.reset(mainCaptchaWidgetId)}
@@ -1567,7 +1533,6 @@ function openAdminDemo(){
 
   async function handleSession(session) {
     currentUser = session?.user ?? null;
-    syncAudiencePicker();
     const authButton = $("authNavBtn");
     if (authButton) authButton.textContent = currentUser ? "تسجيل الخروج" : "تسجيل الدخول";
     const adminButton = $("adminNavBtn");
@@ -1753,8 +1718,7 @@ function openAdminDemo(){
     bedRows.forEach(bed => roomsById.get(bed.room_id)?.listing_beds.push(bed));
 
     const query = ($("search")?.value || "").trim().toLocaleLowerCase("ar");
-    const accountGender = currentUser?.user_metadata?.gender_type;
-    const gender = currentUser ? (["male_students","female_students"].includes(accountGender) ? accountGender : "__unavailable__") : publicHousingFilter;
+    const gender = $("genderFilter")?.value || "";
     const maxPrice = getSelectedMaxPrice();
     const priceSort = $("priceSort")?.value || "";
     const normalized = listingRows.map((row) => {
@@ -1808,7 +1772,7 @@ function openAdminDemo(){
       const searchText = [h.title,h.location,h.address_details].join(" ").toLocaleLowerCase("ar");
       const normalizedGender = String(h.gender_type || "").trim().toLowerCase();
       return (!query || searchText.includes(query)) &&
-        (gender === "__unavailable__" ? false : (!gender || normalizedGender === gender.toLowerCase())) &&
+        (!gender || normalizedGender === gender.toLowerCase()) &&
         (!maxPrice || h.price <= maxPrice) &&
         h.has_vacancy &&
         !["negotiating","rented","full","paused"].includes(h.availability_status);
@@ -2088,12 +2052,10 @@ function renderRoomBeds(h){
   ['.hero-actions a:last-child','ابحث عن شريك سكن','Find a roommate'],
   ['.search-box .field:nth-child(1) label','ابحث عن المنطقة','Search by area'],
   ['.search-box .field:nth-child(1) input','مثلاً: المنيا، الجامعة...','e.g. Minya, university...'],
-  ['.audience-title','بتدور على سكن لمين؟','Who are you looking housing for?'],
-  ['.audience-option[data-audience="male_students"]','طلاب','Male students'],
-  ['.audience-option[data-audience="female_students"]','طالبات','Female students'],
-  ['.audience-option[data-audience=""]','الكل','Everyone'],
-  ['.search-box .field:nth-child(2) label','أقصى سعر شهري','Maximum monthly price'],
-  ['.search-box .field:nth-child(3) label','ترتيب السعر','Price order'],
+  ['.search-box .field:nth-child(2) label','نوع السكن','Housing type'],
+  ['.search-box .field:nth-child(3) label','نوع الطلاب','Student gender'],
+  ['.search-box .field:nth-child(4) label','أقصى سعر شهري','Maximum monthly price'],
+  ['.search-box .field:nth-child(5) label','ترتيب السعر','Price order'],
   ['.search-box button','ابحث الآن','Search']
  ];
  let english=false;
