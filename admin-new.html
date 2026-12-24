@@ -274,7 +274,13 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
   if(action==="delete"){
    const listing=listingsCache.find(x=>x.id===id);
    const title=listing?.title||"هذا السكن";
-   if(!confirm("تحذير: سيتم حذف «"+title+"» نهائيًا من قاعدة البيانات، ولن يمكن استعادته. سيتم حذف الصور والفيديوهات المرتبطة به أيضًا. هل تريد المتابعة؟"))return;
+   const {count:bookingCount,error:bookingCountError}=await client.from("bookings").select("id",{count:"exact",head:true}).eq("listing_id",id);
+   if(bookingCountError){alert("تعذر التحقق من عدد الحجوزات، لذلك أوقفنا الحذف لحماية البيانات: "+bookingCountError.message);return;}
+   const bookingWarning=bookingCount
+     ? "\\n\\nسيتم حذف "+bookingCount+" حجز/حجوزات مرتبطة بهذا السكن نهائيًا."
+     : "\\n\\nلا توجد حجوزات مرتبطة بهذا السكن.";
+   const warning="تحذير قبل الحذف النهائي:\\nسيتم حذف الإعلان «"+title+"» وكل الغرف والأسِرّة والصور والفيديوهات المرتبطة به."+bookingWarning+"\\n\\nلا يمكن التراجع عن هذا الإجراء. هل تريد تأكيد الحذف؟";
+   if(!confirm(warning))return;
    b.disabled=true;b.textContent="جارٍ الحذف...";
    try{
     const {data:media,error:mediaError}=await client.from("listing_images").select("object_path").eq("listing_id",id);
