@@ -1572,7 +1572,7 @@ function openAdminDemo(){
       const { error } = await client.auth.resend({
         type: "signup",
         email,
-        options: { emailRedirectTo: "https://markolosser.github.io/-/" }
+        options: { emailRedirectTo: "https://sakan.top/" }
       });
       if (error) throw error;
       setAuthMessage("تم إرسال رسالة تأكيد جديدة. افتح أحدث رسالة فقط.");
@@ -1602,7 +1602,7 @@ function openAdminDemo(){
           email, password,
           options: {
             data: {display_name:displayName,user_type:userType,governorate:userType==="student"?form.elements.governorate.value:null,university:userType==="student"?form.elements.university.value:null,study_year:userType==="student"?form.elements.study_year.value:null,faculty:userType==="student"?form.elements.faculty.value.trim():null,gender_type:userType==="student"?form.elements.gender_type.value:null},
-            emailRedirectTo: "https://markolosser.github.io/-/"
+            emailRedirectTo: "https://sakan.top/"
           }
         });
         if (error) throw error;
