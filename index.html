@@ -1664,7 +1664,7 @@ function openAdminDemo(){
   $("refreshMyBookings")?.addEventListener("click",loadMyBookings);
 
   async function loadHouses() {
-    if(currentUser) await client.rpc("expire_stale_bookings");
+    if(currentUser) await client.rpc("expire_my_pending_bookings");
     const sequence = ++requestSequence;
     const list = $("houseList");
     if (!list) return;
